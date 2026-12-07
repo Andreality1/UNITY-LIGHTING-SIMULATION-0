@@ -1,0 +1,571 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Material Types and Parameters</title>
+<style>
+/* Layout: one reading column on a warm neutral ground. Each base type and capability is a block with its own table.
+   Palette: neutral ground, blue accent for structure, green for Built, amber for Planned. */
+:root {
+  --bg: #f6f5f1; --fg: #1c1f24; --muted: #5b6370; --line: #dcdbd4; --card: #ffffff; --tint: #ecebe5;
+  --accent: #2c5b8c; --built: #1e7a4c; --planned: #8a6a16;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --fg: #e9e8e4; --muted: #a2a8b3; --line: #343840; --card: #1d2026; --tint: #262a31;
+    --accent: #8fb4df; --built: #6cc79a; --planned: #dcb75a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --fg: #e9e8e4; --muted: #a2a8b3; --line: #343840; --card: #1d2026; --tint: #262a31;
+  --accent: #8fb4df; --built: #6cc79a; --planned: #dcb75a;
+  color-scheme: dark;
+}
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 960px; margin: 0 auto; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 20px; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 16px; margin: 26px 0 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+p { max-width: 68ch; margin: 6px 0 12px; }
+.lead { color: var(--muted); font-size: 16px; }
+.phys { color: var(--muted); margin: 0 0 10px; }
+.note { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.renderer { font-size: 14px; margin: 10px 0 0; }
+.badge {
+  font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap;
+}
+.built { color: var(--built); }
+.planned { color: var(--planned); }
+.scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; background: var(--tint); }
+tr:last-child td { border-bottom: 0; }
+td.unit, td.range { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; white-space: normal; }
+.compose { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 16px 0 4px; }
+.part { flex: 1 1 170px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.part b { display: block; margin-bottom: 4px; }
+.part span { font-size: 13px; color: var(--muted); }
+.part.result { background: var(--tint); }
+.op { align-self: center; font-size: 20px; color: var(--muted); }
+ol.decisions { padding-left: 20px; max-width: 68ch; }
+ol.decisions li { margin-bottom: 10px; }
+.rule { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px; max-width: 72ch; margin: 12px 0 16px; }
+.rule ol { margin: 6px 0 0; padding-left: 20px; }
+.rule li { margin-bottom: 6px; }
+.stack { display: grid; gap: 6px; max-width: 620px; margin: 14px 0 8px; }
+.layer { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+.layer span { color: var(--muted); font-size: 13px; text-align: right; }
+.layer.next { border: 2px solid var(--accent); }
+.layer.base { background: var(--tint); }
+ul.plain { max-width: 72ch; padding-left: 20px; }
+ul.plain li { margin-bottom: 6px; }
+a { color: var(--accent); }
+footer { margin-top: 40px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; max-width: 68ch; }
+</style>
+
+<main>
+<h1>Material types and parameters</h1>
+<p class="lead">This is the reference for the values we edit. <span class="badge built">Built</span> means the parameter exists in the code now and is checked by the validation report. <span class="badge planned">Planned</span> means it is proposed and not yet in the code.</p>
+
+<h2>How a material is put together</h2>
+<div class="compose">
+  <div class="part"><b>1 base type</b><span>How the body reflects or transmits light. Pick one.</span></div>
+  <div class="op">+</div>
+  <div class="part"><b>Capabilities</b><span>Surface layers and effects. Any number, each on or off, off by default.</span></div>
+  <div class="op">+</div>
+  <div class="part"><b>Common fields</b><span>Name, wavelength basis, source note.</span></div>
+  <div class="op">=</div>
+  <div class="part result"><b>One material</b><span>One asset file in the library.</span></div>
+</div>
+<p class="note">Three base types are built. Transmissive now has frosted surfaces, scattering inside, air inclusions, ripples and gem dispersion. Two capabilities are built: Emission and Clearcoat, see <a href="#built">what was built</a>. Sheen, Anisotropy, Thin film and the Subsurface base type are the next stages.</p>
+
+<h2>Common fields (every material)</h2>
+<div class="scroll"><table>
+<thead><tr><th>Field</th><th>What it is</th><th>Values</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Name</td><td>Asset name shown in the library</td><td>Text</td><td><span class="badge built">Built</span></td></tr>
+<tr><td>Base type</td><td>Which base model the material uses</td><td>Dielectric, Conductor, Transmissive, Subsurface</td><td><span class="badge built">Built</span> for 3 of 4</td></tr>
+<tr><td>Capabilities</td><td>Surface layers and effects, each switched on or off</td><td>Clearcoat, Sheen, Anisotropy, Thin film, Emission</td><td><span class="badge built">Built</span> Emission, Clearcoat; the others planned</td></tr>
+<tr><td>Wavelength basis</td><td>Which light the values describe</td><td>Visible RGB (3 channels), or NIR 850 nm for the sensor</td><td><span class="badge planned">Planned</span> RGB only for now</td></tr>
+<tr><td>Source note</td><td>Where each value comes from</td><td>Text, required for every value</td><td><span class="badge built">Built</span> as optional Notes; required later</td></tr>
+<tr><td>Schema version</td><td>Format version of the material record</td><td>Set automatically</td><td><span class="badge planned">Planned</span></td></tr>
+</tbody></table></div>
+
+<h2>Base types</h2>
+<p class="lead">Pick one per material. Each one defines how light behaves at and inside the object.</p>
+
+<h3>Dielectric <span class="badge built">Built</span></h3>
+<p class="phys">Light reflects off a rough surface and partly enters the body, where it scatters and comes back out. Plaster, chalk, wood, stone, paint.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Albedo meaning</td><td>Whether the albedo is the observed diffuse color or the value inside the body</td><td class="unit">choice</td><td class="range">Observed diffuse, Body</td></tr>
+<tr><td>Albedo</td><td>Diffuse color</td><td class="unit">fraction per channel (R, G, B)</td><td class="range">0 to 1</td></tr>
+<tr><td>Roughness</td><td>Micro-roughness of the surface. Sets the width of the highlight</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Index of refraction n</td><td>Surface reflectance. F0 = ((n − 1) / (n + 1))²</td><td class="unit">unitless</td><td class="range">1.01 to 2.5</td></tr>
+<tr><td>Diffuse roughness</td><td>Flatness of the light scattered inside. 0 = Lambert</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Fresnel model</td><td>Exact equations, or the Schlick approximation</td><td class="unit">choice</td><td class="range">Exact, Schlick</td></tr>
+<tr><td>Multiple scattering</td><td>Keeps light that bounces between microfacets</td><td class="unit">on/off</td><td class="range">on, off</td></tr>
+</tbody></table></div>
+<p class="note">Results, calculated and read only: F0, body albedo, reflectance by angle, white furnace check, Fresnel table.</p>
+
+<h3>Conductor <span class="badge built">Built</span></h3>
+<p class="phys">No body. Free electrons absorb the light that enters the metal and re-emit it at the surface, so the reflection carries the metal's color. Gold, copper, silver, aluminum, raw steel.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Refractive index n (R, G, B)</td><td>Real part of the complex index, one value per channel</td><td class="unit">unitless</td><td class="range">above 0</td></tr>
+<tr><td>Extinction k (R, G, B)</td><td>How strongly the metal absorbs, one value per channel</td><td class="unit">unitless</td><td class="range">0 or more. Metals are 0.5 or more</td></tr>
+<tr><td>Roughness</td><td>Micro-roughness of the surface</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Multiple scattering</td><td>Keeps light that bounces between microfacets</td><td class="unit">on/off</td><td class="range">on, off</td></tr>
+</tbody></table></div>
+<p class="note">Results, calculated and read only: F0 per channel (the metal's color), absorbed fraction, reflectance by angle, white furnace check, Fresnel table.</p>
+
+<h3>Transmissive <span class="badge built">Built</span></h3>
+<p class="phys">Light enters the surface, bends (Snell's law), passes through the body and leaves on the other side. On the way it can be absorbed, scattered, or bounced off air bubbles and cracks. Presets: glass, water, ice, frosted glass, cloudy ice, cracked ice, rippled water, diamond, blue sapphire.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Index n <span class="badge built">Built</span></td><td>Bending at the surface and how much it reflects. Water 1.333, ice 1.31, glass about 1.52, diamond 2.42. With dispersion on, the index at 587.6 nm (yellow)</td><td class="unit">unitless</td><td class="range">1.0 to 2.5</td></tr>
+<tr><td>Slab transmittance (R, G, B) <span class="badge built">Built</span></td><td>Color of the body: the fraction of light that gets through 1 cm, surfaces not included</td><td class="unit">fraction per channel</td><td class="range">above 0, up to 1</td></tr>
+<tr><td>Surface roughness <span class="badge built">Built</span></td><td>Frosted or sandblasted surface. 0 = polished. Same meaning as the dielectric roughness (GGX alpha = roughness²)</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Scattering per cm (R, G, B) <span class="badge built">Built</span></td><td>How often light scatters inside: milky glass, cloudy ice, murky water. 0 = clear</td><td class="unit">1/cm</td><td class="range">0 or more</td></tr>
+<tr><td>Anisotropy g <span class="badge built">Built</span></td><td>Direction of each scattering: −1 back, 0 even, 1 forward (Henyey–Greenstein)</td><td class="unit">unitless</td><td class="range">−0.95 to 0.95</td></tr>
+<tr><td>Bubble count and size <span class="badge built">Built</span></td><td>Air bubbles inside every sphere with this material. Size as a share of the object's radius</td><td class="unit">count, fraction</td><td class="range">0 to 48; 0.01 to 0.3</td></tr>
+<tr><td>Crack count and size <span class="badge built">Built</span></td><td>Thin air sheets, seen as lines. Size as a share of the object's radius</td><td class="unit">count, fraction</td><td class="range">0 to 16; 0.05 to 0.8</td></tr>
+<tr><td>Inclusion seed <span class="badge built">Built</span></td><td>Same seed gives the same bubbles and cracks every time</td><td class="unit">integer</td><td class="range">any</td></tr>
+<tr><td>Wave height <span class="badge built">Built</span></td><td>Ripples on the surface. RMS height of the waves. 0 = smooth</td><td class="unit">mm</td><td class="range">0 to 2</td></tr>
+<tr><td>Wave length <span class="badge built">Built</span></td><td>Typical distance between crests. The 8 wave trains spread from 0.7 to 1.7 times this</td><td class="unit">mm</td><td class="range">1 to 100</td></tr>
+<tr><td>Wave seed <span class="badge built">Built</span></td><td>Same seed gives the same ripple pattern every time</td><td class="unit">integer</td><td class="range">any</td></tr>
+<tr><td>Abbe number <span class="badge built">Built</span></td><td>Splits the colors, as in a gem (dispersion). Gives one index per color, at 611, 549 and 464 nm. 0 = off. Lower = more fire: diamond 55, sapphire 72, crown glass 64, flint glass 25 to 45</td><td class="unit">unitless</td><td class="range">0 to 100</td></tr>
+</tbody></table></div>
+<p class="renderer"><b>Renderer change, done:</b> reflection and refraction with the exact Fresnel probability, total internal reflection, absorption inside the body, rough refraction with energy compensation, scattering at random points inside, air bubbles and cracks, ripples that tilt the surface normal, and one color per path after a gem. Glass, water and ice need about 32 bounces.</p>
+<p class="note">Thickness is not a material value. It comes from the object's shape. Results, calculated and read only: F0, critical angle, absorption per cm, surface reflectance by angle, light through a 1 to 100 cm slab, index per color, RMS tilt of the ripples.</p>
+<p class="note"><b>Checked by</b> (sections of the validation report): index n in G1, G3, G3b, G4 and G5. Slab transmittance in G2, G3b and G4. Roughness in G6. Scattering in G7 and G8. Inclusions in G9 and G10. Waves in G11 and G12. Abbe number in G13, G14 and G15. The presets in G0.</p>
+
+<h3>Transmissive: status of the planned items</h3>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>Status</th><th>How it is checked</th></tr></thead>
+<tbody>
+<tr><td>1. Frosted or sandblasted glass</td><td><span class="badge built">Built</span></td><td>G6: a clear frosted sphere in a white furnace keeps all the light, at roughness 0.3 and 0.6. Each frosted crossing is divided by the surface's single-scattering albedo (precomputed per material), so the light that would bounce between microfacets is kept.</td></tr>
+<tr><td>2. Rippled water surface</td><td><span class="badge built">Built</span></td><td>G11: clear rippled water with strong ripples (24° RMS tilt) in a white furnace keeps all the light (1.00008). A tilt that would send light to the wrong side of the real surface is mirrored back across it, so nothing is lost. G12: the rippled water preset under a sky that changes with direction matches a C# twin built from the same ripple pattern, in the mean and pixel by pixel (spread 0.022 to the twin, 0.235 to a flat surface). Height 0 skips the ripple code, so it gives the flat results exactly.</td></tr>
+<tr><td>3. Gem fire (dispersion)</td><td><span class="badge built">Built</span></td><td>G13: the index per color from n and the Abbe number follows the measured curves of N-BK7 glass and diamond within 0.0003. G14: a clear gem with a strong split keeps all the light, each color on its own. G15: with absorption, under a sky that changes with direction, each color matches the exact value for its own index. Abbe number 0 uses one index, exactly the previous code path.</td></tr>
+<tr><td>4. Milky glass, cloudy ice, murky water</td><td><span class="badge built">Built</span></td><td>G7: with nothing absorbed, scattering of 1 / 2 / 4 per cm keeps all the light. G8: the mean cosine of the sampled directions equals g.</td></tr>
+<tr><td>5. Ice lines, cracks and bubbles</td><td><span class="badge built">Built</span></td><td>G9: crack reflectance 2R / (1 + R), 100 % beyond the critical angle. G10: clear ice with 20 bubbles and 4 cracks matches an independent double-precision twin of the same scene, with bubbles alone and cracks alone also reported.</td></tr>
+<tr><td>6. Colored glass, salt water, cloudy ice (presets)</td><td><span class="badge built">Built</span> partly</td><td>Frosted glass, cloudy ice, cracked ice, rippled water, diamond and blue sapphire presets exist. Diamond and sapphire index and Abbe number are sourced (Sellmeier formula for diamond; Edmund Optics for sapphire); colors and ripple sizes are REPRESENTATIVE. Measured sources still needed for those.</td></tr>
+</tbody></table></div>
+
+<h3>Subsurface <span class="badge planned">Planned</span></h3>
+<p class="phys">Light enters, travels a random distance inside the material, scatters, and leaves at a different point. Skin, candle wax, marble, leaves.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Index n</td><td>Surface reflection, as for a dielectric</td><td class="unit">unitless</td><td class="range">1.0 to 2.5</td></tr>
+<tr><td>Surface roughness</td><td>Oily or glossy surface</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Scattering σs (R, G, B)</td><td>How often light scatters inside</td><td class="unit">1/mm</td><td class="range">0 or more</td></tr>
+<tr><td>Absorption σa (R, G, B)</td><td>How often light is absorbed inside</td><td class="unit">1/mm</td><td class="range">0 or more</td></tr>
+<tr><td>Scattering direction g</td><td>Forward (positive) or backward (negative) scatter. 0 = even</td><td class="unit">unitless</td><td class="range">−1 to 1</td></tr>
+</tbody></table></div>
+<p class="renderer"><b>Renderer change:</b> a random walk inside the object, so the exit point differs from the entry point. The transmissive scattering already does most of this.</p>
+<p class="note">Coefficients come from published measurements. Each asset's source note names its source.</p>
+
+<h2>Capabilities</h2>
+<p class="lead">Each one adds a surface layer or effect. Any capability works on any base type. Each is switched on or off per material, and off by default.</p>
+
+<h3>Clearcoat <span class="badge built">Built</span></h3>
+<p class="phys">A glossy, transparent layer over the base. Automotive clearcoat, varnished wood, glazed ceramic. On Dielectric and Conductor bases. Presets: car paint, varnished wood, glazed ceramic.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>On <span class="badge built">Built</span></td><td>Switches the coat on for this material. Off by default</td><td class="unit">on / off</td><td class="range">off</td></tr>
+<tr><td>Coat index n <span class="badge built">Built</span></td><td>Reflection of the top layer. Varnish and acrylic are about 1.5</td><td class="unit">unitless</td><td class="range">1.3 to 2.0</td></tr>
+<tr><td>Coat roughness <span class="badge built">Built</span></td><td>Gloss of the top layer (GGX alpha = roughness², as everywhere)</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Coat weight <span class="badge built">Built</span></td><td>How much of the surface has the coat. 0 switches the coat off entirely</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Coat tint (R, G, B) <span class="badge built">Built</span></td><td>Color of the clear layer, for example yellowed varnish: what a white base looks like through it, straight on. At an angle the light crosses more of the coat, so the tint gets stronger</td><td class="unit">fraction per channel</td><td class="range">above 0, up to 1</td></tr>
+</tbody></table></div>
+<p class="renderer"><b>Renderer change, done:</b> the coat's highlight reuses the dielectric's code. The base under the coat is computed with the coat as its outside. Per-color energy tables make coat and base together reflect, at every angle, what the real layered system does, light bouncing between coat and base included. Details in <a href="#built">what was built</a>.</p>
+<p class="note">Results in each material's Inspector (calculated, read only): coat reflectance by angle, reflectance of coat and base straight on and at 60°, the white-base energy check. <b>Checked by</b> H6 to H12.</p>
+
+<h3>Sheen <span class="badge planned">Planned</span></h3>
+<p class="phys">A soft glow at grazing angles, from the fibers. Satin, velvet, woven fabric.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Sheen color (R, G, B)</td><td>Color of the glow</td><td class="unit">fraction per channel</td><td class="range">0 to 1</td></tr>
+<tr><td>Sheen roughness</td><td>Width of the glow</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+</tbody></table></div>
+<p class="renderer"><b>Renderer change:</b> one added reflection lobe. No new kind of light path.</p>
+
+<h3>Anisotropy <span class="badge planned">Planned</span></h3>
+<p class="phys">The surface is rougher across the grain than along it, which stretches the highlight. Brushed metal, woven grain.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Anisotropy amount</td><td>0 = round highlight, 1 = fully stretched</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Grain direction</td><td>Angle of the grain from the surface's tangent direction</td><td class="unit">degrees</td><td class="range">0 to 180</td></tr>
+</tbody></table></div>
+<p class="renderer"><b>Renderer change:</b> every surface point needs a tangent direction, from the object's UV layout or a set direction.</p>
+
+<h3>Thin film <span class="badge planned">Planned</span></h3>
+<p class="phys">Light reflected from the top and bottom of a very thin layer interferes, so the colors shift with thickness and viewing angle. Soap bubbles, oil on water.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>Film thickness</td><td>Thickness of the layer</td><td class="unit">nm</td><td class="range">0 to 2000</td></tr>
+<tr><td>Film index n</td><td>Index of the layer. Oil is about 1.47, soap water about 1.33</td><td class="unit">unitless</td><td class="range">1.0 to 2.5</td></tr>
+<tr><td>Substrate index n</td><td>What lies under the film. Air is 1.0</td><td class="unit">unitless</td><td class="range">1.0 to 2.5</td></tr>
+</tbody></table></div>
+<p class="renderer"><b>Renderer change:</b> the film's reflection is averaged over each color band in closed form, so no wavelength sampling is needed. The substrate index comes from the base material, so it is not a separate parameter. See <a href="#plan-last">stage 3</a>.</p>
+
+<h3>Emission <span class="badge built">Built</span></h3>
+<p class="phys">The surface produces its own light: displays, LED panels. On a Transmissive material the body glows inside instead: neon gas in glass. Presets: display screen, neon tube.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>On <span class="badge built">Built</span></td><td>Switches the glow on for this material. Off by default</td><td class="unit">on / off</td><td class="range">off</td></tr>
+<tr><td>Emitted color (R, G, B) <span class="badge built">Built</span></td><td>Color of the light</td><td class="unit">fraction per channel</td><td class="range">0 to 1</td></tr>
+<tr><td>Strength <span class="badge built">Built</span></td><td>Brightness: the radiance straight out of the surface, in the same relative units as the lamp's radiance. A glowing sphere of strength 100 is as bright as the lamp at 100. On a Transmissive body: the glow of 1 cm of the body (neon gas inside glass)</td><td class="unit">relative units (per cm for a body)</td><td class="range">0 or more</td></tr>
+<tr><td>Beam exponent m <span class="badge built">Built</span></td><td>Spread of the light from a surface. 0 = even in all directions (display, LED panel), higher = narrower beam. Same form as the LED beam in the mouse sensor (cos^m)</td><td class="unit">unitless</td><td class="range">0 or more</td></tr>
+<tr><td>Spectrum <span class="badge planned">Planned</span></td><td>Neon has sharp colored lines, which RGB cannot show. Needs spectral data</td><td class="unit">table</td><td class="range">later</td></tr>
+</tbody></table></div>
+<p class="renderer"><b>Renderer change, done:</b> paths collect the glow they hit. Glowing library spheres join the lamp in light sampling: each surface point picks one light and sends one shadow ray. A glowing Transmissive body adds its glow along every piece of path inside it, in closed form. Details in <a href="#built">what was built</a>.</p>
+<p class="note">Results in each material's Inspector (calculated, read only): radiance straight out, emitted power per area (2π × radiance / (m + 2)), beam angle at half radiance. <b>Checked by</b> H1 to H5.</p>
+
+<h2>How named materials are built</h2>
+<p class="lead">A named material such as glass or car paint is a preset: a base type, plus capabilities, plus values.</p>
+<div class="scroll"><table>
+<thead><tr><th>Material</th><th>Built from</th></tr></thead>
+<tbody>
+<tr><td>Plaster, chalk, matte wood, stone, painted wall</td><td>Dielectric <span class="badge built">Built</span></td></tr>
+<tr><td>Gold, copper, silver, aluminum, raw steel</td><td>Conductor <span class="badge built">Built</span></td></tr>
+<tr><td>Glass, water, ice</td><td>Transmissive <span class="badge built">Built</span></td></tr>
+<tr><td>Colored glass</td><td>Transmissive <span class="badge built">Built</span>, color set per preset (values need sources)</td></tr>
+<tr><td>Frosted glass</td><td>Transmissive + roughness <span class="badge built">Built</span></td></tr>
+<tr><td>Milky glass, cloudy ice, murky water</td><td>Transmissive + scattering <span class="badge built">Built</span></td></tr>
+<tr><td>Ice with lines, cracks or bubbles</td><td>Transmissive + inclusions <span class="badge built">Built</span></td></tr>
+<tr><td>Rippled water</td><td>Transmissive + wave surface <span class="badge built">Built</span></td></tr>
+<tr><td>Gem (diamond, sapphire)</td><td>Transmissive, with a different index per channel (Abbe number) <span class="badge built">Built</span></td></tr>
+<tr><td>Skin, candle wax, marble, leaf</td><td>Subsurface</td></tr>
+<tr><td>Car paint</td><td>Dielectric + Clearcoat <span class="badge built">Built</span> preset Dielectric_CarPaint (solid color, no metal flakes)</td></tr>
+<tr><td>Varnished wood, glazed ceramic</td><td>Dielectric + Clearcoat <span class="badge built">Built</span> presets Dielectric_VarnishedWood, Dielectric_GlazedCeramic</td></tr>
+<tr><td>Brushed metal</td><td>Conductor + Anisotropy</td></tr>
+<tr><td>Satin, velvet</td><td>Dielectric + Sheen</td></tr>
+<tr><td>Woven fabric</td><td>Dielectric + Sheen + Anisotropy</td></tr>
+<tr><td>Soap bubble</td><td>Transmissive + Thin film</td></tr>
+<tr><td>Oil slick</td><td>Dielectric + Thin film</td></tr>
+<tr><td>Display screen</td><td>Dielectric + Emission <span class="badge built">Built</span> preset Dielectric_DisplayScreen</td></tr>
+<tr><td>Neon tube</td><td>Transmissive + Emission <span class="badge built">Built</span> preset Transmissive_NeonTube (a sphere here, not a tube)</td></tr>
+</tbody></table></div>
+<p class="note">Car paint with metal flakes is not covered yet. Flakes are a separate effect.</p>
+
+<h2 id="built">What was built: Emission and Clearcoat <span class="badge built">Built</span></h2>
+<p class="lead">Built on 2026-12-04 following the plan below, with one change made after measuring: the coat's energy is now kept per color by exact tables (see "What changed after measuring"). Validation: 70 of 72 checks pass, with 18 of 19 in the new section H.</p>
+
+<h3>Validation results (section H)</h3>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>What it shows</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>H0</td><td>Sections A to G ran with every capability off; the 5 new presets load with theirs on</td><td>Pass</td></tr>
+<tr><td>H1</td><td>Glowing sphere seen directly = strength × color × cos<sup>m</sup> (m 0 and 4)</td><td>Pass, error 0.00008 and 0.00000</td></tr>
+<tr><td>H2</td><td>Glowing sphere set up like the lamp lights the ground as the lamp does</td><td>Pass, +0.004 %</td></tr>
+<tr><td>H3</td><td>Lamp + two glowing spheres (one with a beam): light picking and MIS</td><td>Pass, −0.012 %</td></tr>
+<tr><td>H4</td><td>Glowing clear body (neon-like) vs exact value</td><td>Pass, +0.00002</td></tr>
+<tr><td>H5</td><td>Beam power 2π / (m + 2)</td><td>Pass, 5e-10</td></tr>
+<tr><td>H6</td><td>Coat weight 0 = the base exactly</td><td>Pass, identical data</td></tr>
+<tr><td>H7</td><td>White furnace with a coat: diffuse base (roughness 0, 0.3, 0.6), metal roughness 0.3</td><td>Pass, within 0.04 %</td></tr>
+<tr><td>H7</td><td>White furnace, coat over a near-mirror metal (roughness 0.05)</td><td><b>Fail: +0.30 %</b> (tolerance 0.2 %). The 32-point energy table is too coarse at grazing angles for a mirror-like base</td></tr>
+<tr><td>H8</td><td>Coat over a black base = the coat alone</td><td>Pass, +0.00012</td></tr>
+<tr><td>H9</td><td>Model vs exact layered reference (gray, red with amber coat, gold)</td><td>Pass, largest 0.31 %</td></tr>
+<tr><td>H10</td><td>Reciprocity</td><td>Pass, 7e-14</td></tr>
+<tr><td>H11</td><td>GPU vs C# twin (amber coat on red; coat on gold)</td><td>Pass, −0.03 % and −0.06 %</td></tr>
+<tr><td>H12</td><td>Coated ground lit by the lamp (light sampling + MIS)</td><td>Pass, +0.037 %</td></tr>
+</tbody></table></div>
+<p class="note">The other failure, G0, is the Glass preset set to transmittance (1, 0, 0), which is not a code error. Open fix for H7: a finer energy table near grazing angles for mirror-like bases under a coat.</p>
+
+<h3>What changed after measuring</h3>
+<p>The first, cheaper coat model was within 0.4 % over diffuse bases but up to 16 % off over gold. Light bouncing between a coat and a shiny metal stays at the same angle, and one averaged factor cannot describe that. Following the guiding rule, each material now computes the exact layered reflectance once in C# (adding method, about 0.4 s when a value changes) and stores it as per-color energy tables. The GPU pays 4 more table lookups and no extra rays. Result: within 0.31 % of an independent exact reference (H9).</p>
+
+<h3>The plan as approved</h3>
+
+<div class="rule">
+<b>Guiding rule: fewest calculations that keep the physics right</b>
+<ol>
+<li><b>Precompute once, look up on the GPU.</b> Anything that depends only on the material (energy tables, reflectance by angle) is computed in C# when a value changes. The GPU reads a table instead of integrating.</li>
+<li><b>Closed forms instead of loops.</b> Where an exact formula exists (glow along a segment, tint along a path), the GPU uses it: one expression, no extra steps.</li>
+<li><b>Aim the samples.</b> Each path aims its one shadow ray at the light that matters most. A clean image then needs fewer samples, which is the biggest saving of all.</li>
+<li><b>Off costs nothing.</b> A material with no capability switched on pays one bit test per hit.</li>
+<li><b>Measure every shortcut, pay only when it shows.</b> Each approximation is compared with an exact C# reference. If the error is visible, the slower exact form is used instead: physical fidelity wins over speed.</li>
+</ol>
+</div>
+
+<p>Where the two new layers sit (top to bottom, the order of the OpenPBR standard). The highlighted ones are this plan:</p>
+<div class="stack">
+  <div class="layer next"><b>Emission</b><span>adds light of its own, on any base</span></div>
+  <div class="layer"><b>Sheen</b><span>later (stage 4)</span></div>
+  <div class="layer next"><b>Clearcoat</b><span>clear glossy layer over the base</span></div>
+  <div class="layer"><b>Thin film</b><span>later (stage 5)</span></div>
+  <div class="layer base"><b>Base</b><span>Dielectric, Conductor, Transmissive (built); Subsurface later</span></div>
+</div>
+
+<h3>Stage 0: capability framework (both need it)</h3>
+<div class="scroll"><table>
+<thead><tr><th>Change</th><th>Where</th><th>Why</th><th>GPU cost</th></tr></thead>
+<tbody>
+<tr><td>Capability on/off flags, packed into spare bits of the material's existing type number</td><td>Material .hlsl, MaterialBase .cs</td><td>The 128-byte base record does not grow</td><td>1 bit test per hit</td></tr>
+<tr><td>One capability record per material (about 64 bytes) in a second GPU buffer</td><td>MaterialBase .cs, MainLight .cs, Material .hlsl</td><td>Holds the Emission and Clearcoat values. Read only when a flag is on</td><td>1 read per hit, only when on</td></tr>
+<tr><td>Table space per capability (the coat's energy tables)</td><td>MaterialBase .cs</td><td>Precomputed once per material</td><td>Lookups only</td></tr>
+<tr><td>"Emission" and "Clearcoat" sections in every material's Inspector, each with an On switch, off by default, with calculated Results</td><td>MaterialBase .cs</td><td>A capability appears only on materials you switch it on for</td><td>None</td></tr>
+<tr><td>Light list: the lamp plus every glowing library sphere</td><td>MainLight .cs, CompuLight .compute</td><td>For light sampling (stage 1)</td><td>See Emission</td></tr>
+<tr><td>Check H0: with every capability off, all existing checks give the same results</td><td>Validate .cs</td><td>Nothing that works today may change</td><td>None</td></tr>
+</tbody></table></div>
+
+<h3>Stage 1: Emission</h3>
+<p class="phys">A surface or body that produces its own light. Display screens and LED panels glow from the surface. A neon tube is gas glowing inside glass.</p>
+<div class="scroll"><table>
+<thead><tr><th>Calculation</th><th>How</th><th>Fidelity</th><th>GPU cost</th></tr></thead>
+<tbody>
+<tr><td>Glowing surface (Dielectric, Conductor)</td><td>Radiance = strength × color × cos<sup>m</sup>(angle from the normal), added when a path hits it</td><td>Exact</td><td>1 power per hit on a glowing surface</td></tr>
+<tr><td>Glowing body (Transmissive, neon)</td><td>Along each straight piece of path inside the body, the glow is added in closed form: glow × (1 − e<sup>−σ d</sup>) / σ per color (σ = absorption + scattering, d = length; glow × d when clear)</td><td>Exact, with absorption and scattering</td><td>Reuses the absorption exponential already computed</td></tr>
+<tr><td>Light sampling with several lights</td><td>At each surface point, pick ONE light (the lamp or a glowing sphere) with probability ∝ its brightness × how large it looks from that point, then one shadow ray, as now. Combined with material sampling (MIS) exactly as the lamp is</td><td>Exact (unbiased). Noise stays low with many lights</td><td>A few multiplications per light per hit. No extra rays</td></tr>
+<tr><td>Glowing bodies are not light-sampled</td><td>Their light leaves through a smooth glass surface, which a shadow ray cannot cross. Other objects receive it through chance paths</td><td>Exact, but their light on other objects is noisier</td><td>None</td></tr>
+</tbody></table></div>
+<ul class="plain">
+<li><b>Files:</b> Material .hlsl (emitted radiance), CompuLight .compute (collect the glow on hits, the light list and light picking, glow inside bodies), MaterialBase .cs (Emission section; Results: emitted power per cm², brightness compared with the lamp), MainLight .cs (light list, "glows" in the sphere list), Validate .cs (H1 to H5).</li>
+<li><b>Checks:</b>
+  H1: a glowing sphere seen directly equals strength × color × cos<sup>m</sup> in every pixel, for m 0 and 4 (GPU vs C#).
+  H2: a glowing sphere set up exactly like the lamp lights the ground exactly as the lamp does: GPU vs the same C# light integral the lamp check uses.
+  H3: the lamp plus two glowing spheres together: the ground equals the sum of their three C# integrals (checks the light picking).
+  H4: a glowing clear body under a black sky matches a C# twin pixel by pixel (glow along refracted paths, with absorption).
+  H5: emitted power per area equals 2π × strength / (m + 2) (C# vs numeric integration).</li>
+<li><b>Presets</b> (values REPRESENTATIVE until sourced): Dielectric_DisplayScreen (dark glossy base, white glow, m 0), Transmissive_NeonTube (clear glass, orange-red glowing body; a sphere here, not a tube).</li>
+</ul>
+
+<h3>Stage 2: Clearcoat</h3>
+<p class="phys">A clear, glossy layer over the base. Part of the light reflects off the coat, the rest crosses it, is reflected by the base, and crosses it again, tinted on the way.</p>
+<div class="scroll"><table>
+<thead><tr><th>Calculation</th><th>How</th><th>Fidelity</th><th>GPU cost</th></tr></thead>
+<tbody>
+<tr><td>Coat highlight</td><td>GGX microfacets with the exact Fresnel of the coat's index and the multiple-scattering compensation (Kulla–Conty): the same code as the dielectric's highlight</td><td>Same as the validated dielectric (white furnace exact)</td><td>About one dielectric highlight</td></tr>
+<tr><td>Light through the coat to the base and back</td><td>Base reflection × share that gets through the coat going in × share going out (1 − coat albedo, from a table) × tint along the path, scaled by a per-material energy table so a white base keeps exactly all the light. The table is computed in C# with the same balancing method the dielectric already uses</td><td>Energy exact. Light bouncing between coat and base is approximated: measured by H9</td><td>2 table lookups + 1 exponential per color</td></tr>
+<tr><td>Tint along the path</td><td>tint<sup>(1/μ<sub>in</sub> + 1/μ<sub>out</sub>)/2</sup>, with μ the cosines of the directions inside the coat (after refraction). Straight on, a white base shows exactly the tint</td><td>Exact for a uniform coat</td><td>Included above</td></tr>
+<tr><td>The base sees the coat, not air</td><td>The base's own reflection is computed for the coat's index (base index ÷ coat index; a metal's n and k ÷ coat index). Varnish over wood therefore hides the wood's own gloss, and lacquer shifts gold's color slightly, as in reality</td><td>Exact interface physics</td><td>None: precomputed in C#</td></tr>
+<tr><td>Sampling</td><td>Pick the coat or the base with the coat's albedo at the view angle (a table lookup), then combine with light sampling (MIS) as now</td><td>Exact (unbiased)</td><td>1 lookup</td></tr>
+<tr><td>Shortcut, measured first</td><td>The base's highlight is not reshaped by refraction through the coat. If H9 shows a visible error, the base is evaluated at the refracted directions instead</td><td>Decided by H9</td><td>If needed: 2 refractions per evaluation</td></tr>
+</tbody></table></div>
+<ul class="plain">
+<li><b>Bases:</b> Dielectric and Conductor now. Transmissive later if needed (varnished glass is rare).</li>
+<li><b>Files:</b> Material .hlsl (coat lobe and layering in evaluate, probability and sample), MaterialMath .cs (coat albedo, energy table, tint path, the exact layered reference), DielectricTables and ConductorTables .cs (base tables for the coat's index), MaterialBase .cs (Clearcoat section; Results: coat reflectance at 0° and 60°, energy check), Validate .cs (H6 to H12).</li>
+<li><b>Checks:</b>
+  H6: coat weight 0 gives the base exactly, every pixel.
+  H7: white furnace: a clear coat over a white base keeps all the light, at coat roughness 0, 0.3 and 0.6.
+  H8: a coat over a black base reflects exactly what the plain dielectric does with the coat's index and roughness.
+  H9: an exact layered reference (C#, double precision: light bounces between the coat and the base until it leaves) vs the model, reflectance at 0 to 85°, over a white, a red and a gold base. Proposed tolerance 1 % absolute.
+  H10: swapping the light and view directions gives the same value (reciprocity).
+  H11: the tint seen straight on equals the tint setting; at other angles it follows the path length.
+  H12: GPU vs C#: a coated sphere lit by the lamp (as section C).</li>
+<li><b>Presets</b> (REPRESENTATIVE until sourced): Dielectric_CarPaint (red base, glossy coat, no metal flakes), Dielectric_VarnishedWood (matte wood base, amber-tinted coat), Dielectric_GlazedCeramic (white base, very glossy coat).</li>
+</ul>
+
+<h3>Cost summary</h3>
+<div class="scroll"><table>
+<thead><tr><th>Case</th><th>Extra GPU work per surface hit</th></tr></thead>
+<tbody>
+<tr><td>Capabilities off (every current material)</td><td>One bit test</td></tr>
+<tr><td>Emission on a surface</td><td>One power when a path hits it; picking a light: a few multiplications per light. Same number of rays as now</td></tr>
+<tr><td>Emission in a body</td><td>One closed-form term per piece of path inside, reusing the absorption calculation</td></tr>
+<tr><td>Clearcoat on</td><td>The coat highlight (about one dielectric highlight) + 2 table lookups + 1 exponential per color; the base is evaluated once, as now</td></tr>
+<tr><td>Validation run</td><td>About 8.5 minutes now; section H adds an estimated 2 to 3 minutes</td></tr>
+</tbody></table></div>
+
+<h3>Decisions for these two stages</h3>
+<ol class="decisions">
+<li><b>Strength unit (recommended):</b> radiance straight out of the surface, in the lamp's relative units, so a glowing sphere and the lamp compare directly. The alternative is total emitted power.</li>
+<li><b>Neon (recommended):</b> a glowing body inside the glass. It is exact, but its light on other objects is noisier. The alternative is a glowing outer surface: light-sampled and clean, but it ignores the glass.</li>
+<li><b>Clearcoat shortcut (recommended):</b> start with the cheap form and let H9 measure it; add refraction of the base's directions only if the error shows. The alternative is building the refraction from the start, at 2 extra refractions per evaluation.</li>
+<li><b>Capability storage (recommended):</b> flags in spare bits of the type number, plus a second record read only when a flag is on. The alternative is growing the one shared record to about 190 bytes for every material.</li>
+</ol>
+
+<h2 id="plan-last">Plan: the last four capabilities <span class="badge planned">Planned</span></h2>
+<p class="lead">Four capabilities still to build: Anisotropy, Sheen, Thin film and Subsurface. They follow the same rule as Emission and Clearcoat:</p>
+<ul>
+<li>Use the physically exact model wherever we can afford it.</li>
+<li>Add as little geometry work as possible.</li>
+<li>Give up speed when fidelity needs it.</li>
+</ul>
+<p class="lead">Each stage plugs into the capability record already built. A material with the capability off pays one bit test. The order is chosen so each stage reuses the one before it.</p>
+<div class="scroll"><table>
+<thead><tr><th>Stage</th><th>Capability</th><th>Materials</th><th>Physics model</th><th>Extra geometry per hit</th><th>Extra cost per hit</th><th>Checks</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Anisotropy</td><td>Brushed metal (and fabric's grain)</td><td>Anisotropic GGX, exact visible-normal sampling, exact Smith shadowing</td><td>One tangent: 1 cross product + 1 normalize</td><td>About 20 arithmetic operations. No rays</td><td>I0 to I6</td></tr>
+<tr><td>2</td><td>Sheen</td><td>Satin, velvet, woven fabric</td><td>Microfiber sheen layer ("Charlie" fiber distribution) over the base, energy-balanced like the coat</td><td>None</td><td>1 table lookup, closed-form sampling. No rays</td><td>J0 to J6</td></tr>
+<tr><td>3</td><td>Thin film</td><td>Soap bubble, oil slick</td><td>Exact Airy sum of all reflections in the film, for both polarizations, averaged over each color band</td><td>None. A bubble is crossed as a thin shell: light passes straight through, no extra intersection</td><td>About 60 operations in place of one Fresnel term. No rays</td><td>K0 to K6</td></tr>
+<tr><td>4</td><td>Subsurface</td><td>Skin, candle wax, marble (leaf: decision 1)</td><td>Volumetric random walk inside the body. The milky-glass path already does this; subsurface adds the skin-style parameters and a step budget</td><td>One ray–sphere solve per step, against its own sphere only</td><td>Slowest stage: tens to hundreds of steps per path. Fidelity first</td><td>L0 to L7</td></tr>
+</tbody></table></div>
+
+<h3>Shared changes, done once at the start</h3>
+<ul>
+<li><b>Capability record grows from 64 to 128 bytes.</b> Emission and Clearcoat use most of the 64 bytes today. It is still read only when a flag is on, so materials without capabilities do not pay for it.</li>
+<li><b>Every hit carries a tangent direction.</b> It is computed only when a material uses anisotropy or a weave.</li>
+<li><b>Tables per material: 6 to 8.</b> One slot holds the sheen albedo. The other holds the anisotropic energy table, if stage 1's measurement shows it is needed.</li>
+<li><b>Fixing H7 is folded into stage 1</b>, because both touch the energy tables. Table points will be spaced more densely toward grazing angles (fixed count, nonuniform spacing).</li>
+<li>Before each stage: a backup of Assets. After each stage: the full validation run and this page updated.</li>
+</ul>
+
+<h3>Stage 1: Anisotropy <span class="badge planned">Planned</span></h3>
+<p class="phys"><b>Physics.</b> GGX with two roughness values, one along the grain (αx) and one across it (αy). The existing visible-normal sampling handles this exactly by stretching. Smith shadowing uses the roughness projected onto each direction, also in closed form. The highlight becomes a streak across the grain, as on brushed or lathe-turned metal.</p>
+<p class="phys"><b>Geometry.</b> The scene is spheres, so the tangent comes from a closed form. One cross product with the sphere's grain axis gives circles of latitude, which looks like lathe turning. Optional modes are along meridians or a fixed world direction. At the two poles the tangent is undefined; the code falls back to the isotropic average there. No UV layout is needed.</p>
+<p class="phys"><b>Energy.</b> Light bouncing between microfacets is compensated by tables indexed by roughness. Step one is to try the existing table at the effective roughness √(αx·αy) and let I2 measure the error. If the error is above tolerance, we add an aspect-ratio dimension (32 × 32 × 8). The coat followed the same measure-then-decide pattern.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>On</td><td>Switches anisotropy on. Off by default</td><td class="unit">on / off</td><td class="range">off</td></tr>
+<tr><td>Anisotropy amount a</td><td>0 = round highlight. αx = α/√(1−0.9a) and αy = α·√(1−0.9a), so the average roughness stays the same</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Grain mode</td><td>Around the axis (lathe), along meridians, or a fixed world direction</td><td class="unit">choice</td><td class="range">around axis</td></tr>
+<tr><td>Grain axis</td><td>Axis the grain turns around (or the fixed direction)</td><td class="unit">direction</td><td class="range">world up</td></tr>
+<tr><td>Grain angle</td><td>Rotation of the grain from the tangent</td><td class="unit">degrees</td><td class="range">0 to 180</td></tr>
+</tbody></table></div>
+<p class="note"><b>Results in the Inspector:</b> αx and αy, the highlight length-to-width ratio, and the energy check.</p>
+<p class="note"><b>Presets (library only, never assigned):</b> Conductor_BrushedSteel, Conductor_BrushedAluminum. Values are REPRESENTATIVE until sourced.</p>
+<p class="note"><b>Checks:</b></p>
+<ul class="note">
+<li>I0: amount 0 matches the current conductor, to within 1e-6.</li>
+<li>I1: reciprocity, f(v, l) = f(l, v).</li>
+<li>I2: white furnace across αx ≠ αy, within 0.2%.</li>
+<li>I3: the sampling pdf integrates to 1 and matches the evaluated lobe, within 0.2%.</li>
+<li>I4: the highlight's elongation matches the analytic ratio.</li>
+<li>I5: the tangent is continuous everywhere except the poles, and the poles fall back correctly.</li>
+<li>I6: H7 re-run with the finer table, within 0.2%.</li>
+</ul>
+
+<h3>Stage 2: Sheen <span class="badge planned">Planned</span></h3>
+<p class="phys"><b>Physics.</b> Fibers standing off the surface scatter light back at grazing angles. The model is a microfiber distribution D ∝ sin<sup>1/r</sup>θ (the "Charlie" sheen), with its own shadowing term. This distribution has an exact inverse, so sampling is closed form, with no rejection and no fitted matrices. The sheen sits on top as a layer, and the base underneath receives only what the sheen lets through. It uses the same symmetric (1 − E(v))(1 − E(l)) energy balance as the coat, so energy is conserved and reciprocity holds.</p>
+<p class="phys"><b>Geometry.</b> None for satin and velvet. For woven fabric, anisotropy from stage 1 gives the thread direction. An optional plain weave swaps the grain between 0° and 90° on a checker of thread pitch, with a slight tilt of the normal. It is a closed form on the sphere's angles and reuses the ripple code style.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>On</td><td>Switches sheen on. Off by default</td><td class="unit">on / off</td><td class="range">off</td></tr>
+<tr><td>Sheen color (R, G, B)</td><td>Color of the glow</td><td class="unit">fraction per channel</td><td class="range">0 to 1</td></tr>
+<tr><td>Sheen roughness r</td><td>Width of the glow: low = tight rim (velvet), high = broad haze (satin)</td><td class="unit">fraction</td><td class="range">0.07 to 1</td></tr>
+<tr><td>Sheen weight</td><td>How much of the surface is covered by fibers</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Weave pitch (fabric)</td><td>Thread spacing for the optional weave pattern. 0 = no weave</td><td class="unit">mm</td><td class="range">0 to 5</td></tr>
+</tbody></table></div>
+<p class="note"><b>Results in the Inspector:</b> sheen albedo at 0°, 60° and 80°, and the energy left for the base.</p>
+<p class="note"><b>Presets:</b> Dielectric_Satin, Dielectric_Velvet, Dielectric_WovenCotton (sheen + anisotropy). Values are REPRESENTATIVE.</p>
+<p class="note"><b>Checks:</b></p>
+<ul class="note">
+<li>J0: weight 0 matches the base exactly.</li>
+<li>J1: reciprocity.</li>
+<li>J2: white furnace with the sheen over a white base, within 0.2% at every angle.</li>
+<li>J3: the sampling pdf integrates to 1.</li>
+<li>J4: the albedo table matches brute-force quadrature.</li>
+<li>J5: model error against a fiber-volume random-walk reference in C#. This is reported, not graded: it measures how far the Charlie model is from real fibers.</li>
+<li>J6: the weave tangent is continuous within each thread cell.</li>
+</ul>
+
+<h3>Stage 3: Thin film <span class="badge planned">Planned</span></h3>
+<p class="phys"><b>Physics.</b> The film reflects with the exact Airy sum. The amplitude is r = (r₁₂ + r₂₃e<sup>iΔ</sup>) / (1 + r₁₂r₂₃e<sup>iΔ</sup>), with Δ = 4π·n<sub>f</sub>·d·cosθ<sub>f</sub>/λ. It is computed separately for s and p polarization. On a metal substrate the complex index gives the phase shift.</p>
+<p class="phys">Our RGB channels are single wavelengths (611, 549 and 464 nm). Evaluating the film only there makes thick films flicker in color, which a real eye does not see. Instead, the phase term is averaged over each channel's band in closed form: the cosine gains a Gaussian damping factor. This is Belcour & Barla's approach, applied to our three bands. It needs no extra rays, has no wavelength noise, and is accurate for thin and thick films alike.</p>
+<p class="phys"><b>Geometry.</b> On Dielectric (oil slick) and Conductor the film simply replaces the Fresnel term of the highlight, on rough surfaces too. A soap bubble needs a thin-shell mode on Transmissive: the sphere is a shell of air surrounded by film. Light is reflected (R) or passes straight through without bending (1 − R). It needs no inner sphere and no extra intersection.</p>
+<p class="phys"><b>Thickness variation.</b> Optional. Gravity drains the film, so it is thicker at the bottom (top and bottom thickness). Swirls reuse the hashed wave sum from the ripples.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>On</td><td>Switches the film on. Off by default</td><td class="unit">on / off</td><td class="range">off</td></tr>
+<tr><td>Film thickness (top, bottom)</td><td>Thickness of the layer; equal values = uniform</td><td class="unit">nm</td><td class="range">0 to 2000</td></tr>
+<tr><td>Film index n</td><td>Oil about 1.47, soap water about 1.33</td><td class="unit">unitless</td><td class="range">1.0 to 2.5</td></tr>
+<tr><td>Swirl amount</td><td>Thickness variation from flow</td><td class="unit">fraction</td><td class="range">0 to 1</td></tr>
+<tr><td>Thin shell (Transmissive only)</td><td>The body is a bubble: air inside, film only</td><td class="unit">on / off</td><td class="range">off</td></tr>
+<tr><td>Substrate index</td><td>Not a parameter: taken from the base material</td><td class="unit">-</td><td class="range">-</td></tr>
+</tbody></table></div>
+<p class="note"><b>Results in the Inspector:</b> reflectance per color at 0° and 60°, and the thickness at which each color is suppressed (quarter-wave).</p>
+<p class="note"><b>Presets:</b> Transmissive_SoapBubble, Dielectric_OilSlick (oil n 1.47 on a dark water base n 1.33). Values are REPRESENTATIVE.</p>
+<p class="note"><b>Checks:</b></p>
+<ul class="note">
+<li>K0: thickness 0 gives the base Fresnel exactly.</li>
+<li>K1: thick film: tends to the incoherent sum, within 0.5%.</li>
+<li>K2: the band average matches a 1-nm spectral Airy reference, within 0.5%.</li>
+<li>K3: for a non-absorbing film, R + T = 1 per polarization.</li>
+<li>K4: the shell ray passes straight through, direction error below 1e-6.</li>
+<li>K5: quarter-wave minimum at n·d = λ/4.</li>
+<li>K6: white furnace on a rough film-coated surface, within 0.2%.</li>
+</ul>
+
+<h3>Stage 4: Subsurface <span class="badge planned">Planned</span></h3>
+<p class="phys"><b>Physics.</b> Light enters through the rough dielectric boundary, scatters many times inside (Henyey–Greenstein phase), and leaves somewhere else. The renderer already walks light through milky glass this way, so the random walk itself is exact and already built. What changes:</p>
+<ul class="phys">
+<li><b>Artist-facing parameters.</b> You set the color seen from far away and the mean free path. Inverting the color to a single-scattering albedo uses a table we build from our own C# random walk, so it is exact for our model. The published Christensen–Burley fit is used only as the starting value.</li>
+<li><b>A separate step budget.</b> Volume scattering should not use up the surface bounces. Skin and wax need hundreds of steps.</li>
+<li><b>Russian roulette</b> on long walks, unbiased.</li>
+</ul>
+<p class="phys">The cost is the honest one: light reaches the inside only through the boundary, so subsurface objects converge more slowly than other materials and need more frames. A diffusion approximation (dipole or Burley profiles) would be faster but needs probe rays and is wrong on thin or curved parts. It was rejected under the fidelity rule.</p>
+<p class="phys"><b>Geometry.</b> Each step solves only the distance to its own sphere (one closed-form ray–sphere solve). It never traces the scene.</p>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>What it controls</th><th>Unit</th><th>Range</th></tr></thead>
+<tbody>
+<tr><td>On</td><td>Switches subsurface on (Transmissive base). Off by default</td><td class="unit">on / off</td><td class="range">off</td></tr>
+<tr><td>Subsurface color (R, G, B)</td><td>Color of a large, thick piece seen from far away</td><td class="unit">fraction per channel</td><td class="range">0 to 0.99</td></tr>
+<tr><td>Mean free path (R, G, B)</td><td>How far light travels inside before scattering. Skin: red travels farthest</td><td class="unit">mm per channel</td><td class="range">0.01 to 100</td></tr>
+<tr><td>Phase anisotropy g</td><td>Forward (+) or backward (−) scattering. Skin about 0.8</td><td class="unit">unitless</td><td class="range">−0.9 to 0.9</td></tr>
+<tr><td>Step budget</td><td>Most scattering steps inside before the path ends (roulette before that)</td><td class="unit">count</td><td class="range">16 to 1024, default 256</td></tr>
+</tbody></table></div>
+<p class="note"><b>Results in the Inspector:</b> scattering and absorption per cm per color, single-scattering albedo, average steps per path, and the fraction of paths cut off by the budget.</p>
+<p class="note"><b>Presets:</b> Transmissive_Skin, Transmissive_CandleWax, Transmissive_Marble. Values are REPRESENTATIVE until sourced (published measured coefficients exist for skin and marble).</p>
+<p class="note"><b>Checks:</b></p>
+<ul class="note">
+<li>L0: scattering 0 matches the current transmissive exactly.</li>
+<li>L1: furnace with no absorption: all light leaves, within 0.2%.</li>
+<li>L2: a thick slab reproduces the set color, within 1%.</li>
+<li>L3: a sphere's total reflectance matches an independent C# random walk, within 0.5%.</li>
+<li>L4: lateral light spread matches the reference.</li>
+<li>L5: for the skin preset, under 0.1% of paths are cut by the budget.</li>
+<li>L6: render time against milky glass (reported).</li>
+<li>L7: the inversion table matches its random-walk source.</li>
+</ul>
+
+<h3>Estimated cost <span class="badge planned">REPRESENTATIVE</span></h3>
+<div class="scroll"><table>
+<thead><tr><th>Case</th><th>Extra cost</th></tr></thead>
+<tbody>
+<tr><td>Capabilities off</td><td>One bit test, as now</td></tr>
+<tr><td>Anisotropy</td><td>A few percent on those pixels</td></tr>
+<tr><td>Sheen</td><td>About one extra highlight lobe + 1 lookup</td></tr>
+<tr><td>Thin film</td><td>About 3× the cost of a Fresnel term per highlight; nothing else</td></tr>
+<tr><td>Subsurface</td><td>Several times a milky-glass pixel; needs more frames to settle</td></tr>
+<tr><td>Validation run</td><td>About 10.5 min now; sections I to L add an estimated 6 to 10 min (the random-walk references dominate)</td></tr>
+</tbody></table></div>
+
+<h3>Decisions for these four stages</h3>
+<ol class="decisions">
+<li><b>Leaf:</b> a real leaf is a thin sheet, and our scene is spheres. A leaf preset as a sphere would look like a green wax ball. <b>Recommended:</b> leave the leaf out until there is sheet geometry. The alternative is a sphere preset marked REPRESENTATIVE.</li>
+<li><b>Soap bubble (recommended):</b> add the thin-shell mode to Transmissive. The alternative is a solid ball of soap water with a film, which is physically a different object.</li>
+<li><b>Thin-film color (recommended):</b> band-averaged closed form. The alternative is random wavelength sampling per path: exact too, but noisy and slower to settle.</li>
+<li><b>Subsurface model (recommended):</b> the random walk (exact, slower). The alternative is diffusion profiles: faster, but wrong on thin and curved parts.</li>
+<li><b>Fabric weave (recommended):</b> uniform grain first, with the weave pattern as an option in the same stage.</li>
+<li><b>Order:</b> Anisotropy, Sheen, Thin film, Subsurface, as above.</li>
+</ol>
+
+<h2>Decisions to confirm</h2>
+<ol class="decisions">
+<li><b>Emission and Thin film are capabilities</b>, not base types. This lets a display be a dielectric that emits, and an oil slick a thin film on any base. The alternative is to make them base types of their own.</li>
+<li><b>"Emissive and thin film" is split into two items</b>, because their physics is very different.</li>
+<li><b>Clearcoat, Sheen and Anisotropy are capabilities too</b>, switched on per material.</li>
+<li><b>Every material stores its wavelength basis.</b> RGB now, and NIR 850 nm later for the mouse sensor, without changing the record.</li>
+<li><b>Roughness means GGX alpha</b>, the same as the dielectric roughness. Used for frosted glass now.</li>
+<li><b>Dispersion sampling, chosen:</b> one color per light path, picked at random at the first gem surface. It works in the live viewer and is exact on average (G14, G15), at the cost of more color noise on gems. Three separate renders would take three times as long.</li>
+<li><b>Shared record:</b> every material uses one fixed record (128 bytes). The ripples and the index per color fit into slots the transmissive type did not use, so it did not grow this time. Keep one record, or give each type its own parameter block?</li>
+<li><b>Inclusion count:</b> set to at most 48 bubbles and 16 cracks per object for now, because the path tracer checks every shape on every ray. More needs a faster lookup first.</li>
+<li><b>Tolerances:</b> each validation level still needs its tolerance set.</li>
+</ol>
+
+<footer>Only parameters marked Built are in the code now. Planned values are proposals for review. Ranges are physical limits or typical values. Each asset's source note records where its numbers come from.</footer>
+</main>
+
+</body></html>

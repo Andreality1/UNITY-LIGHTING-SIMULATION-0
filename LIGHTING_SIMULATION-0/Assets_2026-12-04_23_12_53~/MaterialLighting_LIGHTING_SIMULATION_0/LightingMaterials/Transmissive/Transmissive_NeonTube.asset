@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_NeonTube
+  m_EditorClassIdentifier: 
+  notes: 'Neon gas glowing inside clear glass (index 1.52). Neon''s strongest visible
+    lines lie between 585 and 703 nm, so its glow is orange-red; color 1 / 0.18 /
+    0.04 (linear RGB) is an RGB approximation of that line spectrum. Glow strength
+    4 per cm of path: REPRESENTATIVE. A sphere here, not a tube.'
+  emission:
+    on: 1
+    color: {r: 1, g: 0.18, b: 0.04, a: 1}
+    strength: 4
+    beamExponent: 0
+  clearcoat:
+    on: 0
+    weight: 1
+    ior: 1.5
+    roughness: 0.05
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  capabilityResults:
+  - 'Emission: the body glows inside, R 4.000  G 0.720  B 0.160 per cm of path (a
+    clear 1 cm layer seen through adds this radiance)'
+  indexN: 1.176
+  slabTransmittance: {r: 1, g: 0, b: 0, a: 1}
+  surfaceRoughness: 0.622
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: -0.307
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1
+  waveHeightMM: 0
+  waveLengthMM: 55.2
+  waveSeed: 1
+  abbeNumber: 0
+  status: Transmittance must be above 0 and at most 1 in every color.
+  indexPerColor: {x: 1.176, y: 1.176, z: 1.176}
+  rippleSlopeDeg: 0
+  f0Pct: 0.6541955
+  criticalAngleDeg: 58.248684
+  absorptionPerCm: {x: -0, y: 13.815511, z: 13.815511}
+  surfaceByAngle:
+  - ' 0 deg: reflected   0.65 %   transmitted  99.35 %'
+  - '30 deg: reflected   0.70 %   transmitted  99.30 %'
+  - '45 deg: reflected   1.02 %   transmitted  98.98 %'
+  - '60 deg: reflected   2.85 %   transmitted  97.15 %'
+  - '75 deg: reflected  14.44 %   transmitted  85.56 %'
+  - '85 deg: reflected  51.41 %   transmitted  48.59 %'
+  slabByThickness:
+  - '  1 cm: through R  98.70 %  G   0.00 %  B   0.00 %'
+  - '  3 cm: through R  98.70 %  G   0.00 %  B   0.00 %'
+  - ' 10 cm: through R  98.70 %  G   0.00 %  B   0.00 %'
+  - '100 cm: through R  98.70 %  G   0.00 %  B   0.00 %'

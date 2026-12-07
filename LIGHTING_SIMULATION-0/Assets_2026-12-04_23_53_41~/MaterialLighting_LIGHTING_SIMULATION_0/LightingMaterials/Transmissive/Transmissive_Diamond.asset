@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_Diamond
+  m_EditorClassIdentifier:
+  notes: 'Colorless diamond. Index 2.417 at the sodium D line (589 nm; Wikipedia, List of refractive indices). Abbe number 55.3, computed from the Sellmeier formula for diamond (Peter 1923, as listed on refractiveindex.info): it gives nd 2.4173, nF - nC 0.0256, and the gem dispersion B-G 0.044 that gem references list. Transmittance of 1 cm: REPRESENTATIVE (a clear stone). A real stone is cut with flat facets; here it is a sphere.'
+  indexN: 2.417
+  slabTransmittance: {r: 0.995, g: 0.995, b: 0.995, a: 1}
+  surfaceRoughness: 0
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: 0
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1
+  waveHeightMM: 0
+  waveLengthMM: 8
+  waveSeed: 1
+  abbeNumber: 55.3

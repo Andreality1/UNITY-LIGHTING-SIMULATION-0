@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 955c8f8a74ce43f28b6ecfafcf1e8d46, type: 3}
+  m_Name: Conductor_BrushedAluminum
+  m_EditorClassIdentifier: 
+  notes: 'Aluminum brushed in one straight direction (world X). n, k as Conductor_Aluminum (Rakic 1995 via refractiveindex.info, re-check there). Roughness 0.3 and anisotropy 0.8: REPRESENTATIVE.'
+  anisotropy:
+    on: 1
+    amount: 0.8
+    grainMode: 2
+    grainAxis: {x: 1, y: 0, z: 0}
+    grainAngleDeg: 0
+  refractiveIndexN: {x: 1.3456, y: 0.96521, z: 0.61722}
+  extinctionK: {x: 7.4746, y: 6.3995, z: 5.3031}
+  roughness: 0.3
+  multipleScattering: 1

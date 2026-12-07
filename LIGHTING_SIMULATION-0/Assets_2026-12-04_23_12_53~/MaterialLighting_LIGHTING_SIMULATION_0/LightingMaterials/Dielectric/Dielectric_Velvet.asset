@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_Velvet
+  m_EditorClassIdentifier: 
+  notes: 'Deep purple velvet: dense upright fibers give a tight bright rim at grazing angles (sheen roughness 0.3, weight 1). All values REPRESENTATIVE (not measured).'
+  emission:
+    on: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    strength: 10
+    beamExponent: 0
+  clearcoat:
+    on: 0
+    weight: 1
+    ior: 1.5
+    roughness: 0.05
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  anisotropy:
+    on: 0
+    amount: 0.8
+    grainMode: 0
+    grainAxis: {x: 0, y: 1, z: 0}
+    grainAngleDeg: 0
+  sheen:
+    on: 1
+    weight: 1
+    color: {r: 0.75, g: 0.6, b: 0.9, a: 1}
+    roughness: 0.3
+  thinFilm:
+    on: 0
+    thicknessTopNM: 300
+    thicknessBottomNM: 300
+    ior: 1.33
+    swirl: 0
+    swirlSeed: 1
+    thinShell: 0
+  subsurface:
+    on: 0
+    color: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+    meanFreePathMM: {x: 1, y: 1, z: 1}
+    anisotropyG: 0
+    stepBudget: 512
+  albedoMeaning: 0
+  albedo: {r: 0.12, g: 0.02, b: 0.25, a: 1}
+  roughness: 0.8
+  ior: 1.5
+  diffuseRoughness: 0.6
+  fresnelModel: 1
+  multipleScattering: 1

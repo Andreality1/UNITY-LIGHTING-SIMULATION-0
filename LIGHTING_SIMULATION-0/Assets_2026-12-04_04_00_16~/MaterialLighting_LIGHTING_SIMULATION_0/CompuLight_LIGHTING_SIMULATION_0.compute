@@ -1,0 +1,357 @@
+// CompuLight_LIGHTING_SIMULATION_0.compute
+// LIGHTING_SIMULATION_0: standalone lighting simulation (template). Driven by MainLight_LIGHTING_SIMULATION_0.cs.
+// Independent from the mouse sensor shader (Compu_LIGHTING_SIMULATION_0.compute): nothing is shared but the scale.
+//
+// Path tracer: camera ray -> spheres + ground plane + sphere light + sky. At each surface point:
+//   (1) light sampling: a random point of the sphere light, shadow ray, BRDF x cos x light radiance,
+//   (2) material sampling: a new direction from the material, which continues the path (and may hit the light or the sky).
+//   (1) and (2) are joined with multiple importance sampling (power heuristic): tight highlights come from (2), broad
+//   sheens and diffuse light from (1), without double counting.
+// Progressive: each frame adds _SamplesPerFrame samples per pixel to the running average in _Accum.
+// Materials: each object points at a material (an asset file on the C# side). The material data and its precomputed
+// tables are in _LS_Materials / _LS_MaterialTables, the formulas in Material_LIGHTING_SIMULATION_0.hlsl.
+// Scale: 1 scene unit = 10 mm (same as the mouse sensor project).
+#pragma kernel CSMain
+
+#include "Material_LIGHTING_SIMULATION_0.hlsl"
+
+#define T_EPS 1e-4f   // ray-hit tolerance and surface offset (0.001 mm)
+
+// Must match MainLight_LIGHTING_SIMULATION_0.SphereGpu (32 bytes)
+struct SphereData {
+    float3 center;
+    float  radius;
+    int    material;   // index into _LS_Materials
+    float  pad0;
+    float  pad1;
+    float  pad2;
+};
+
+StructuredBuffer<SphereData> _Spheres;
+int    _SphereCount;
+
+float  _GroundEnabled;
+float  _GroundY;
+int    _GroundMatA;        // material of the ground (index into _LS_Materials)
+int    _GroundMatB;        // material of the second checker squares
+float  _GroundChecker;     // checker square size (units), 0 = plain
+float  _FurnaceWhite;      // 1 = every body albedo is 1 (white furnace test)
+
+float  _LightEnabled;
+float4 _LightSphere;       // xyz = center, w = radius
+float3 _LightRadiance;     // emitted radiance of the light surface (color x radiance)
+
+float3 _SkyZenith;         // already x sky intensity
+float3 _SkyHorizon;
+float3 _SkyBelow;
+float  _Furnace;           // 1 = white furnace test: the sky is 1 in every direction
+
+int    _MaxBounces;        // most surface scatterings per path (1 = direct light and sky light only)
+int    _SamplesPerFrame;
+int    _FrameIndex;        // 1 on the first frame after a reset
+uint   _Seed;
+int    _ViewMode;          // 0 full, 1 diffuse only, 2 specular only, 3 Fresnel at view, 4 normals, 5 body albedo, 6 specular reflectance
+int    _Lobes;             // LS_LOBE_* mask
+float  _Exposure;
+int    _ToneMap;           // 0 ACES, 1 Reinhard, 2 none
+float  _FireflyClamp;      // largest radiance of one sample, 0 = off
+
+float4x4 _CameraToWorld;
+float4x4 _CameraInverseProjection;
+
+RWTexture2D<float4> _Accum;    // linear running average
+RWTexture2D<float4> _Result;   // shown image
+
+// ------------------------------------------------------------------ random numbers (PCG hash)
+uint PcgHash(uint v) {
+    uint s = v * 747796405u + 2891336453u;
+    uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+    return (w >> 22u) ^ w;
+}
+float Rand(inout uint s) {
+    s = PcgHash(s);
+    return (float)(s >> 8) * (1.0f / 16777216.0f);
+}
+
+// ------------------------------------------------------------------ scene
+struct Hit {
+    float  t;
+    float3 p;
+    float3 n;          // faces the incoming ray
+    int    kind;       // 0 nothing, 1 surface, 2 light
+    bool   front;      // the ray arrives from outside the surface (it enters a sphere)
+    LSMaterial m;
+};
+
+bool RaySphere(float3 o, float3 d, float3 c, float r, float tMax, out float t) {
+    t = 0.0f;
+    float3 oc = o - c;
+    float b = dot(oc, d);
+    float cc = dot(oc, oc) - r * r;
+    float disc = b * b - cc;
+    if (disc < 0.0f) return false;
+    float sq = sqrt(disc);
+    t = -b - sq;
+    if (t <= T_EPS) t = -b + sq;
+    return t > T_EPS && t < tMax;
+}
+
+bool Trace(float3 o, float3 d, float tMax, bool withLight, out Hit h) {
+    h.t = tMax;
+    h.p = float3(0.0f, 0.0f, 0.0f);
+    h.n = float3(0.0f, 1.0f, 0.0f);
+    h.kind = 0;
+    h.front = false;
+    h.m = (LSMaterial)0;
+    int mat = 0;
+    float t;
+
+    [loop]
+    for (int i = 0; i < _SphereCount; i++) {
+        SphereData s = _Spheres[i];
+        if (RaySphere(o, d, s.center, s.radius, h.t, t)) {
+            h.t = t;
+            h.kind = 1;
+            h.n = (o + t * d - s.center) / s.radius;
+            mat = s.material;
+        }
+    }
+
+    if (_GroundEnabled > 0.5f && abs(d.y) > 1e-8f) {
+        t = (_GroundY - o.y) / d.y;
+        if (t > T_EPS && t < h.t) {
+            float3 p = o + t * d;
+            bool second = false;
+            if (_GroundChecker > 0.0f) {
+                float k = floor(p.x / _GroundChecker) + floor(p.z / _GroundChecker);
+                second = frac(k * 0.5f) > 0.25f;
+            }
+            h.t = t;
+            h.kind = 1;
+            h.n = float3(0.0f, 1.0f, 0.0f);
+            mat = second ? _GroundMatB : _GroundMatA;
+        }
+    }
+
+    if (withLight && _LightEnabled > 0.5f && RaySphere(o, d, _LightSphere.xyz, _LightSphere.w, h.t, t)) {
+        h.t = t;
+        h.kind = 2;
+    }
+
+    if (h.kind != 0) {
+        h.p = o + h.t * d;
+        h.front = dot(h.n, d) < 0.0f;   // the outward normal faces the ray: it arrives from outside
+        if (!h.front) h.n = -h.n;
+    }
+    if (h.kind == 1) h.m = _LS_Materials[mat];   // fetched once, for the nearest hit only
+    return h.kind != 0;
+}
+
+bool Occluded(float3 o, float3 d, float tMax) {
+    Hit h;
+    return Trace(o, d, tMax, false, h);
+}
+
+float3 Sky(float3 d) {
+    if (_Furnace > 0.5f) return float3(1.0f, 1.0f, 1.0f);
+    if (d.y < 0.0f) return _SkyBelow;
+    return lerp(_SkyHorizon, _SkyZenith, sqrt(saturate(d.y)));
+}
+
+// ------------------------------------------------------------------ sphere light
+// Solid angle of the light seen from p is a cone: 1 - cos(half angle) = sin^2 / (1 + cos) (stable for small, far lights)
+float LightConeOneMinusCos(float3 p) {
+    float3 d = _LightSphere.xyz - p;
+    float d2 = dot(d, d);
+    float r2 = _LightSphere.w * _LightSphere.w;
+    if (d2 <= r2) return 0.0f;
+    float sin2 = r2 / d2;
+    return sin2 / (1.0f + sqrt(1.0f - sin2));
+}
+
+float LightPdf(float3 p) {
+    float omc = LightConeOneMinusCos(p);
+    return omc > 0.0f ? 1.0f / (LS_TWO_PI * omc) : 0.0f;
+}
+
+// Uniform direction inside the cone of the light. dist = distance to the light surface along wi.
+bool LightSample(float3 p, float2 u, out float3 wi, out float dist, out float pdf) {
+    wi = float3(0.0f, 1.0f, 0.0f); dist = 0.0f; pdf = 0.0f;
+    float omc = LightConeOneMinusCos(p);
+    if (omc <= 0.0f) return false;
+    float3 d = _LightSphere.xyz - p;
+    float3 w = normalize(d);
+    float cosT = 1.0f - u.x * omc;
+    float sinT = sqrt(max(1.0f - cosT * cosT, 0.0f));
+    float phi = LS_TWO_PI * u.y;
+    float3 t, b;
+    LS_BuildFrame(w, t, b);
+    wi = normalize(t * (sinT * cos(phi)) + b * (sinT * sin(phi)) + w * cosT);
+    float bb = dot(wi, d);
+    float disc = bb * bb - (dot(d, d) - _LightSphere.w * _LightSphere.w);
+    dist = bb - sqrt(max(disc, 0.0f));
+    pdf = 1.0f / (LS_TWO_PI * omc);
+    return dist > 0.0f;
+}
+
+float PowerHeuristic(float a, float b) {
+    float a2 = a * a;
+    return a2 / max(a2 + b * b, 1e-20f);
+}
+
+// ------------------------------------------------------------------ one path
+float3 Radiance(float3 ro, float3 rd, inout uint rng) {
+    bool white = _FurnaceWhite > 0.5f;   // furnace test: body albedo 1
+    float3 L = float3(0.0f, 0.0f, 0.0f);
+    float3 beta = float3(1.0f, 1.0f, 1.0f);
+    float prevPdf = 0.0f;
+    float3 prevPos = ro;
+    bool prevDelta = false;                              // the last event was smooth: light sampling could not have found it
+    bool inMedium = false;                               // the path is inside a transmissive body
+    float3 mediumAbsorption = float3(0.0f, 0.0f, 0.0f);  // its absorption per scene unit
+
+    // _MaxBounces = most surface scatterings per path. A path with N scatterings has N + 1 segments: the last segment
+    // is still traced, but only to collect the light or sky it reaches. Without it, the material-sampling half of the
+    // last scattering's direct light (and its sky light) was lost: the last bounce came out too dark (fixed after validation).
+    [loop]
+    for (int bounce = 0; bounce <= _MaxBounces; bounce++) {
+        Hit h;
+        if (!Trace(ro, rd, 1e30f, true, h)) {
+            L += beta * Sky(rd);   // the sky is only reached by material sampling: weight 1
+            break;
+        }
+        // inside a transmissive body the light is absorbed along the way (Beer-Lambert), per color
+        if (inMedium) beta *= exp(-mediumAbsorption * h.t);
+        if (h.kind == 2) {
+            float w = (bounce == 0 || prevDelta) ? 1.0f : PowerHeuristic(prevPdf, LightPdf(prevPos));
+            L += beta * _LightRadiance * w;
+            break;
+        }
+        if (bounce == _MaxBounces) break;   // no scattering left on this path
+
+        if (LS_IsDelta(h.m)) {
+            // smooth transmissive surface (glass, water, ice): reflect or refract, no light sampling
+            float3 nd; bool refr; float wgt;
+            LS_SampleTransmissive(h.m, rd, h.n, h.front, Rand(rng), nd, refr, wgt);
+            beta *= wgt;
+            if (refr) {   // through the surface: into the body from outside, or out of it from inside
+                inMedium = h.front;
+                mediumAbsorption = h.front ? h.m.absorption : float3(0.0f, 0.0f, 0.0f);
+            }
+            prevDelta = true;
+            ro = h.p + (refr ? -h.n : h.n) * T_EPS;   // start on the side the path continues on
+            rd = nd;
+        } else {
+            float3 t, b;
+            LS_BuildFrame(h.n, t, b);
+            float3 v = LS_ToLocal(-rd, t, b, h.n);
+            float3 p = h.p + h.n * T_EPS;
+
+            // (1) light sampling
+            if (_LightEnabled > 0.5f) {
+                float3 wi; float dist, pdfL;
+                if (LightSample(p, float2(Rand(rng), Rand(rng)), wi, dist, pdfL)) {
+                    float3 l = LS_ToLocal(wi, t, b, h.n);
+                    if (l.z > 0.0f) {
+                        float3 f = LS_Eval(h.m, v, l, _Lobes, white);
+                        if (max(f.r, max(f.g, f.b)) > 0.0f && !Occluded(p, wi, dist * 0.999f)) {
+                            float pdfB = LS_Pdf(h.m, v, l, _Lobes, white);
+                            L += beta * f * l.z * _LightRadiance * (PowerHeuristic(pdfL, pdfB) / pdfL);
+                        }
+                    }
+                }
+            }
+
+            // (2) material sampling: the next direction of the path
+            float3 l;
+            if (!LS_Sample(h.m, v, float3(Rand(rng), Rand(rng), Rand(rng)), _Lobes, white, l)) break;
+            float pdf = LS_Pdf(h.m, v, l, _Lobes, white);
+            if (pdf <= 0.0f) break;
+            beta *= LS_Eval(h.m, v, l, _Lobes, white) * (l.z / pdf);
+            prevPdf = pdf;
+            prevPos = p;
+            prevDelta = false;
+            ro = p;
+            rd = normalize(LS_ToWorld(l, t, b, h.n));
+        }
+
+        // Russian roulette from the 3rd bounce: weak paths end at random, survivors are boosted (no bias)
+        if (bounce >= 2) {
+            float q = saturate(max(beta.r, max(beta.g, beta.b)));
+            if (Rand(rng) > q) break;
+            beta /= max(q, 1e-4f);
+        }
+    }
+
+    if (_FireflyClamp > 0.0f) {
+        float m = max(L.r, max(L.g, L.b));
+        if (m > _FireflyClamp) L *= _FireflyClamp / m;
+    }
+    return L;
+}
+
+// Data views: the value itself at the first hit (no lighting, no tone mapping)
+float3 DataView(float3 ro, float3 rd) {
+    Hit h;
+    if (!Trace(ro, rd, 1e30f, true, h)) return float3(0.0f, 0.0f, 0.0f);
+    if (h.kind == 2) return float3(1.0f, 1.0f, 1.0f);
+    if (_ViewMode == 3) {
+        return LS_FresnelAt(h.m, dot(-rd, h.n));   // per channel (metals are tinted)
+    }
+    if (_ViewMode == 4) return h.n * 0.5f + 0.5f;
+    if (_ViewMode == 6) {   // directional specular reflectance Es (Fresnel + roughness + multiple scattering)
+        float es = LS_Es(h.m, dot(-rd, h.n));
+        return float3(es, es, es);
+    }
+    return h.m.albedo;      // body albedo
+}
+
+// ------------------------------------------------------------------ output
+float3 ToneACES(float3 x) {   // Narkowicz 2015 fit
+    return saturate((x * (2.51f * x + 0.03f)) / (x * (2.43f * x + 0.59f) + 0.14f));
+}
+
+float3 LinearToSrgb(float3 c) {
+    c = saturate(c);
+    float3 lo = c * 12.92f;
+    float3 hi = 1.055f * pow(max(c, 1e-6f), 1.0f / 2.4f) - 0.055f;
+    return float3(c.r <= 0.0031308f ? lo.r : hi.r, c.g <= 0.0031308f ? lo.g : hi.g, c.b <= 0.0031308f ? lo.b : hi.b);
+}
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID) {
+    uint width, height;
+    _Result.GetDimensions(width, height);
+    if (id.x >= width || id.y >= height) return;
+
+    uint rng = PcgHash(id.x + PcgHash(id.y + PcgHash(_Seed)));
+    float3 camPos = _CameraToWorld._m03_m13_m23;
+    int n = max(_SamplesPerFrame, 1);
+    float3 sum = float3(0.0f, 0.0f, 0.0f);
+
+    [loop]
+    for (int s = 0; s < n; s++) {
+        float2 uv = (float2(id.xy) + float2(Rand(rng), Rand(rng))) / float2(width, height);   // anti-aliasing jitter
+        float4 view = mul(_CameraInverseProjection, float4(uv * 2.0f - 1.0f, 0.0f, 1.0f));
+        view /= view.w;
+        float3 rd = normalize(mul(_CameraToWorld, float4(view.xyz, 0.0f)).xyz);
+        if (_ViewMode >= 3) sum += DataView(camPos, rd);
+        else                sum += Radiance(camPos, rd, rng);
+    }
+    float3 frame = sum / (float)n;
+
+    float3 prev = _FrameIndex > 1 ? _Accum[id.xy].rgb : float3(0.0f, 0.0f, 0.0f);
+    float3 acc = lerp(prev, frame, 1.0f / (float)max(_FrameIndex, 1));
+    _Accum[id.xy] = float4(acc, 1.0f);
+
+    float3 shown;
+    if (_ViewMode >= 3) {
+        shown = acc;   // data view: the pixel value is the number (e.g. Fresnel 0.04 = 4 %)
+    } else {
+        float3 x = acc * _Exposure;
+        if (_ToneMap == 0)      x = ToneACES(x);
+        else if (_ToneMap == 1) x = x / (1.0f + x);
+        shown = LinearToSrgb(x);
+    }
+    _Result[id.xy] = float4(shown, 1.0f);
+}

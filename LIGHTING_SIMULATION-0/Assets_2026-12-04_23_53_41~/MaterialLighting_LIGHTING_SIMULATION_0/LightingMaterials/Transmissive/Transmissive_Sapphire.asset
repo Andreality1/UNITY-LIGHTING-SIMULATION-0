@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_Sapphire
+  m_EditorClassIdentifier: 
+  notes: 'Blue sapphire. Index 1.768 and Abbe number 72.2 (Edmund Optics, Optical
+    Glass application note, sapphire parallel to the c axis). Sapphire is birefringent
+    (about 0.008); one index is used here. Blue color, transmittance of 1 cm: REPRESENTATIVE
+    look of a medium blue stone, not a measurement.'
+  emission:
+    on: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    strength: 10
+    beamExponent: 0
+  clearcoat:
+    on: 0
+    weight: 1
+    ior: 1.5
+    roughness: 0.05
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  capabilityResults:
+  - No capability switched on.
+  indexN: 1.289
+  slabTransmittance: {r: 0.4, g: 0.55, b: 0.9, a: 1}
+  surfaceRoughness: 0
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: 0
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1
+  waveHeightMM: 0
+  waveLengthMM: 8
+  waveSeed: 1
+  abbeNumber: 72.2
+  status: OK
+  indexPerColor: {x: 1.2885431, y: 1.2898829, z: 1.2926643}
+  rippleSlopeDeg: 0
+  f0Pct: 1.5940583
+  criticalAngleDeg: 50.877182
+  absorptionPerCm: {x: 0.9162907, y: 0.597837, z: 0.105360545}
+  surfaceByAngle:
+  - ' 0 deg: reflected   1.59 %   transmitted  98.41 %'
+  - '30 deg: reflected   1.68 %   transmitted  98.32 %'
+  - '45 deg: reflected   2.25 %   transmitted  97.75 %'
+  - '60 deg: reflected   5.13 %   transmitted  94.87 %'
+  - '75 deg: reflected  19.74 %   transmitted  80.26 %'
+  - '85 deg: reflected  57.04 %   transmitted  42.96 %'
+  slabByThickness:
+  - '  1 cm: through R  38.74 %  G  53.26 %  B  87.17 %'
+  - '  3 cm: through R   6.20 %  G  16.11 %  B  70.60 %'
+  - ' 10 cm: through R   0.01 %  G   0.25 %  B  33.77 %'
+  - '100 cm: through R   0.00 %  G   0.00 %  B   0.00 %'

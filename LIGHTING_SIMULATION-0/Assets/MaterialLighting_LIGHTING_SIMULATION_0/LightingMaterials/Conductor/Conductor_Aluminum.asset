@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 955c8f8a74ce43f28b6ecfafcf1e8d46, type: 3}
+  m_Name: Conductor_Aluminum
+  m_EditorClassIdentifier: 
+  notes: 'Aluminum. n, k sampled at about 650 / 550 / 450 nm (red / green / blue)
+    from Rakic 1995 (refractiveindex.info), values as commonly tabulated: re-check
+    there. Roughness: REPRESENTATIVE (satin / lightly brushed, isotropic only).'
+  refractiveIndexN: {x: 1.3456, y: 0.96521, z: 0.61722}
+  extinctionK: {x: 7.4746, y: 6.3995, z: 5.3031}
+  roughness: 0.313
+  multipleScattering: 1
+  status: OK
+  f0: {r: 0.912298, g: 0.9138506, b: 0.9196806, a: 1}
+  absorbedAtNormal: {r: 0.08770198, g: 0.086149395, b: 0.080319405, a: 1}
+  reflectanceByAngle:
+  - ' 0 deg: R  91.11 %  G  91.27 %  B  91.87 %'
+  - '30 deg: R  90.99 %  G  91.16 %  B  91.76 %'
+  - '45 deg: R  90.60 %  G  90.78 %  B  91.43 %'
+  - '60 deg: R  89.40 %  G  89.69 %  B  90.52 %'
+  - '75 deg: R  86.56 %  G  87.31 %  B  88.82 %'
+  - '85 deg: R  85.40 %  G  86.83 %  B  89.03 %'
+  whiteFurnace:
+  - ' 0 deg:  100.00 %  (single scattering 98.91 + multiple 1.09)'
+  - '30 deg:  100.00 %  (single scattering 98.69 + multiple 1.31)'
+  - '45 deg:  100.00 %  (single scattering 98.26 + multiple 1.74)'
+  - '60 deg:  100.00 %  (single scattering 97.05 + multiple 2.95)'
+  - '75 deg:  100.00 %  (single scattering 92.65 + multiple 7.35)'
+  - '85 deg:  100.00 %  (single scattering 88.80 + multiple 11.20)'
+  fresnelTable:
+  - ' 0 deg: R  91.23 %  G  91.39 %  B  91.97 %'
+  - '30 deg: R  91.16 %  G  91.31 %  B  91.90 %'
+  - '45 deg: R  90.81 %  G  90.98 %  B  91.61 %'
+  - '60 deg: R  89.61 %  G  89.88 %  B  90.69 %'
+  - '70 deg: R  87.66 %  G  88.19 %  B  89.43 %'
+  - '75 deg: R  86.09 %  G  86.99 %  B  88.73 %'
+  - '80 deg: R  84.42 %  G  86.07 %  B  88.67 %'
+  - '85 deg: R  85.42 %  G  88.13 %  B  91.35 %'
+  - '89 deg: R  95.47 %  G  96.67 %  B  97.80 %'

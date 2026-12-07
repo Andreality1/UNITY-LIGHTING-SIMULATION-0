@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_Velvet
+  m_EditorClassIdentifier: 
+  notes: 'Deep purple velvet: upright fibers give a bright rim at grazing angles. All values REPRESENTATIVE (not measured).'
+  sheen:
+    on: 1
+    weight: 1
+    color: {r: 0.75, g: 0.6, b: 0.9, a: 1}
+    roughness: 0.3
+  albedoMeaning: 0
+  albedo: {r: 0.12, g: 0.02, b: 0.25, a: 1}
+  roughness: 0.8
+  ior: 1.5
+  diffuseRoughness: 0.6
+  fresnelModel: 1
+  multipleScattering: 1

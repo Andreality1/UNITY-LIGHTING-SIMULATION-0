@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_GlazedCeramic
+  m_EditorClassIdentifier: 
+  notes: 'White ceramic body under a clear glossy glaze. Glaze is a glass: index about 1.5 to 1.6 (1.52 used), mirror-smooth (roughness 0.02). Body albedo and roughness: REPRESENTATIVE.'
+  emission:
+    on: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    strength: 10
+    beamExponent: 0
+  clearcoat:
+    on: 1
+    weight: 1
+    ior: 1.52
+    roughness: 0.02
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  albedoMeaning: 0
+  albedo: {r: 0.85, g: 0.85, b: 0.82, a: 1}
+  roughness: 0.6
+  ior: 1.5
+  diffuseRoughness: 0.2
+  fresnelModel: 1
+  multipleScattering: 1

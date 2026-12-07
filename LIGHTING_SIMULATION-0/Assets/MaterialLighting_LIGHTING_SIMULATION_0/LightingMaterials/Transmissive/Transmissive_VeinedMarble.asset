@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_VeinedMarble
+  m_EditorClassIdentifier: 
+  notes: 'Veined marble: Transmissive_Marble (Jensen et al. 2001, see there) with grey veins of Transmissive_MarbleVein. Vein spacing 1.5 mm (chosen to show on the 3 mm spheres of the scene; real veins are often centimeters apart), vein share 10 %, softness, wander and direction: REPRESENTATIVE. Inside the body a path keeps the material it entered through, so the veins show where light enters.'
+  subsurface:
+    on: 1
+    color: {r: 0.7838, g: 0.7433, b: 0.7039, a: 1}
+    meanFreePathMM: {x: 0.4562, y: 0.3811, z: 0.3325}
+    anisotropyG: 0
+    stepBudget: 4096
+  pattern:
+    on: 1
+    second: {fileID: 11400000, guid: 7e28717e9276489683dc951f27b7789e, type: 2}
+    type: 0
+    sizeMM: 1.5
+    coverage: 0.1
+    softness: 0.6
+    turbulence: 1.2
+    axis: {x: 0.4, y: 1, z: 0.2}
+    seed: 7
+  indexN: 1.5
+  slabTransmittance: {r: 1, g: 1, b: 1, a: 1}
+  surfaceRoughness: 0.05
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: 0
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1
+  waveHeightMM: 0
+  waveLengthMM: 8
+  waveSeed: 1
+  abbeNumber: 0

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_RippledWater
+  m_EditorClassIdentifier:
+  notes: 'Water (index 1.333 and transmittance as Transmissive_Water) with a rippled surface: RMS height 0.25 mm, crests about 6 mm apart (capillary ripples are a few mm to about 17 mm long). The ripple pattern is a look, not a measurement: REPRESENTATIVE.'
+  indexN: 1.333
+  slabTransmittance: {r: 0.996, g: 0.9993, b: 0.9998, a: 1}
+  surfaceRoughness: 0
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: 0
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1
+  waveHeightMM: 0.25
+  waveLengthMM: 6
+  waveSeed: 1
+  abbeNumber: 0

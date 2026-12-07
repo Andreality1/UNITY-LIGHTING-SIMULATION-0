@@ -1,0 +1,244 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lighting Simulation Built Materials</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: the same field-guide frame as the Capability Plan page. Contents rail on the left, a searchable catalog of
+   material tables on the right. Accent: sodium D-line amber (589 nm), the wavelength the project's indices are quoted at. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --sunk:#e9edf2; --fg:#141922; --muted:#58626f; --line:#d5dbe3;
+  --accent:#a35c00; --accent-ink:#ffffff; --accent-soft:#f6e5c9; --code:#edf0f4;
+  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --surface:#151a21; --sunk:#1b2129; --fg:#e6e9ee; --muted:#9aa4b2; --line:#2b323c;
+    --accent:#f0a33b; --accent-ink:#1b1306; --accent-soft:#3a2811; --code:#1d232c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --surface:#151a21; --sunk:#1b2129; --fg:#e6e9ee; --muted:#9aa4b2; --line:#2b323c;
+  --accent:#f0a33b; --accent-ink:#1b1306; --accent-soft:#3a2811; --code:#1d232c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.6}
+@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+a{color:inherit}
+a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3{margin:0;font-family:var(--font-display);line-height:1.2;text-wrap:balance}
+p{margin:0;max-width:72ch}
+.wrap{max-width:1220px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+.top{padding-block:44px 30px;border-bottom:1px solid var(--line);margin-bottom:36px;display:flex;flex-direction:column;gap:12px}
+.eyebrow,.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow{color:var(--muted)}
+.kicker{color:var(--accent)}
+h1{font-size:clamp(32px,4.4vw,46px);font-weight:700;letter-spacing:-.015em}
+.lead{font-size:17px;max-width:70ch}
+.status{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--muted)}
+.status b{color:var(--fg);font-weight:600;margin-right:6px}
+.status a{color:var(--accent);font-weight:500}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:52px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);max-height:calc(100vh - 40px);overflow:auto;font-size:13.5px;padding-bottom:12px}
+.toc h2{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.toc h2:first-child{margin-top:0}
+.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.toc a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:var(--muted);padding:3px 0 3px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--fg)}
+.toc a.active{color:var(--fg);border-left-color:var(--accent);font-weight:500}
+.toc .n{font-family:var(--font-mono);font-size:12px;font-variant-numeric:tabular-nums}
+main{min-width:0;display:flex;flex-direction:column;gap:64px}
+.block{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:16px}
+h2.sec{font-size:clamp(23px,2.6vw,28px);font-weight:600}
+.note{font-size:14px;color:var(--muted)}
+.note b{color:var(--fg);font-weight:600}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.name{font-weight:600;white-space:nowrap}
+td.num{font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.find label{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.find input{font:inherit;font-size:15px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;width:min(340px,100%);min-width:0}
+.find .count{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface);text-decoration:none;white-space:nowrap}
+.chip:hover{border-color:var(--accent)}
+.chip b{font-family:var(--font-mono);font-weight:500;color:var(--accent);margin-left:6px}
+.matgroup{display:flex;flex-direction:column;gap:10px;padding-top:22px;border-top:1px solid var(--line);min-width:0;scroll-margin-top:16px}
+.matgroup h3{font-size:19px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.matgroup h3 .cnt{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--accent)}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:14px}
+ul.bul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:78ch}
+ul.bul b{font-weight:600}
+ol.list{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;max-width:78ch}
+ol.list > li::marker{font-family:var(--font-mono);color:var(--accent);font-size:13px}
+ol.list ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+ol.list b{font-weight:600}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width: 920px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:28px}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 14px}
+  .toc ul{flex-direction:row;flex-wrap:wrap;gap:2px 16px}
+  .toc a,.toc a.active{border-left:0;padding:2px 0}
+}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">LIGHTING_SIMULATION-0 · Unity 2022.3 path tracer · material system</div>
+  <h1>Built Materials</h1>
+  <p class="lead">Every material preset that exists in the project today, grouped by what it is built from, and the order in which the code was added. Only built materials are listed here; planned ones are on the Material Catalog and Capability Plan pages.</p>
+  <div class="status">
+    <span><b>Dated</b>5 December 2026</span>
+    <span><b>Presets</b>40</span>
+    <span><b>Conductor</b>11</span>
+    <span><b>Dielectric</b>15</span>
+    <span><b>Transmissive</b>14</span>
+    <span><b>Folder</b><code>MaterialLighting_LIGHTING_SIMULATION_0/LightingMaterials/</code></span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <h2>Overview</h2>
+  <ul>
+    <li><a href="#order">Order of implementation</a></li>
+    <li><a href="#kinds">Material kinds <span class="n">19</span></a></li>
+  </ul>
+  <h2>All presets</h2>
+  <ul>
+    <li><a href="#all">Single numbered list <span class="n">40</span></a></li>
+  </ul>
+  <h2>Gaps</h2>
+  <ul>
+    <li><a href="#gaps">Listed but no preset</a></li>
+  </ul>
+</nav>
+
+<main>
+<section class="block" id="all">
+  <div class="kicker">40 presets</div>
+  <h2 class="sec">All materials, in the order they were added</h2>
+  <p class="note">Stages 1 to 4 were built before the order was recorded, so inside those stages the order is by feature.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Material</th><th>Folder</th><th>Stage</th></tr></thead>
+    <tbody>
+<tr><td class="num">1</td><td class="name">Dielectric_Plaster</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">1</td></tr>
+<tr><td class="num">2</td><td class="name">Dielectric_Chalk</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">1</td></tr>
+<tr><td class="num">3</td><td class="name">Dielectric_MatteWood</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">1</td></tr>
+<tr><td class="num">4</td><td class="name">Dielectric_Stone</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">1</td></tr>
+<tr><td class="num">5</td><td class="name">Dielectric_PaintedWall</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">1</td></tr>
+<tr><td class="num">6</td><td class="name">Dielectric_Ground_Light</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">1</td></tr>
+<tr><td class="num">7</td><td class="name">Dielectric_Ground_Dark</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">1</td></tr>
+<tr><td class="num">8</td><td class="name">Conductor_Gold</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">1</td></tr>
+<tr><td class="num">9</td><td class="name">Conductor_Copper</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">1</td></tr>
+<tr><td class="num">10</td><td class="name">Conductor_Silver</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">1</td></tr>
+<tr><td class="num">11</td><td class="name">Conductor_Aluminum</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">1</td></tr>
+<tr><td class="num">12</td><td class="name">Conductor_RawSteel</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">1</td></tr>
+<tr><td class="num">13</td><td class="name">Transmissive_Glass</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">1</td></tr>
+<tr><td class="num">14</td><td class="name">Transmissive_Water</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">1</td></tr>
+<tr><td class="num">15</td><td class="name">Transmissive_Ice</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">1</td></tr>
+<tr><td class="num">16</td><td class="name">Transmissive_FrostedGlass</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">2</td></tr>
+<tr><td class="num">17</td><td class="name">Transmissive_CloudyIce</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">2</td></tr>
+<tr><td class="num">18</td><td class="name">Transmissive_CrackedIce</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">2</td></tr>
+<tr><td class="num">19</td><td class="name">Transmissive_RippledWater</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">2</td></tr>
+<tr><td class="num">20</td><td class="name">Transmissive_Diamond</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">2</td></tr>
+<tr><td class="num">21</td><td class="name">Transmissive_Sapphire</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">2</td></tr>
+<tr><td class="num">22</td><td class="name">Dielectric_CarPaint</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">3</td></tr>
+<tr><td class="num">23</td><td class="name">Dielectric_VarnishedWood</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">3</td></tr>
+<tr><td class="num">24</td><td class="name">Dielectric_GlazedCeramic</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">3</td></tr>
+<tr><td class="num">25</td><td class="name">Dielectric_DisplayScreen</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">4</td></tr>
+<tr><td class="num">26</td><td class="name">Transmissive_NeonTube</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">4</td></tr>
+<tr><td class="num">27</td><td class="name">Conductor_BrushedSteel</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">5</td></tr>
+<tr><td class="num">28</td><td class="name">Conductor_BrushedAluminum</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">5</td></tr>
+<tr><td class="num">29</td><td class="name">Dielectric_Satin</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">6</td></tr>
+<tr><td class="num">30</td><td class="name">Dielectric_Velvet</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">6</td></tr>
+<tr><td class="num">31</td><td class="name">Dielectric_WovenCotton</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">7</td></tr>
+<tr><td class="num">32</td><td class="name">Dielectric_OilSlick</td><td><code>LightingMaterials/Dielectric/</code></td><td class="num">7</td></tr>
+<tr><td class="num">33</td><td class="name">Transmissive_SoapBubble</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">8</td></tr>
+<tr><td class="num">34</td><td class="name">Transmissive_Skin</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">8</td></tr>
+<tr><td class="num">35</td><td class="name">Transmissive_Marble</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">9</td></tr>
+<tr><td class="num">36</td><td class="name">Transmissive_CandleWax</td><td><code>LightingMaterials/Transmissive/</code></td><td class="num">9</td></tr>
+<tr><td class="num">37</td><td class="name">Conductor_Brass</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">10</td></tr>
+<tr><td class="num">38</td><td class="name">Conductor_Bronze</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">10</td></tr>
+<tr><td class="num">39</td><td class="name">Conductor_RoseGold</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">10</td></tr>
+<tr><td class="num">40</td><td class="name">Conductor_Pewter</td><td><code>LightingMaterials/Conductor/</code></td><td class="num">10</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="order">
+  <div class="kicker">Sequence</div>
+  <h2 class="sec">Order of implementation</h2>
+  <p>Each stage added code first, then the presets that use it. Stages 1 to 4 were built before the material-by-material rounds; the presets inside them are grouped by feature, since their individual order was not recorded.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Stage</th><th>Code added</th><th>Presets</th><th>Count</th><th>Running total</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Base types: Dielectric, Conductor, Transmissive</td><td>Plaster, Chalk, Matte Wood, Stone, Painted Wall, Ground Light, Ground Dark; Gold, Copper, Silver, Aluminum, Raw Steel; Glass, Water, Ice</td><td class="num">15</td><td class="num">15</td></tr>
+      <tr><td class="num">2</td><td>Transmissive features: roughness, scattering, inclusions, wave surface, dispersion (Abbe)</td><td>Frosted Glass, Cloudy Ice, Cracked Ice, Rippled Water, Diamond, Sapphire</td><td class="num">6</td><td class="num">21</td></tr>
+      <tr><td class="num">3</td><td>Clearcoat</td><td>Car Paint, Varnished Wood, Glazed Ceramic</td><td class="num">3</td><td class="num">24</td></tr>
+      <tr><td class="num">4</td><td>Emission</td><td>Display Screen, Neon Tube</td><td class="num">2</td><td class="num">26</td></tr>
+      <tr><td class="num">5</td><td>Anisotropy (grain) on metals</td><td>Brushed Steel, Brushed Aluminum</td><td class="num">2</td><td class="num">28</td></tr>
+      <tr><td class="num">6</td><td>Sheen</td><td>Satin, Velvet</td><td class="num">2</td><td class="num">30</td></tr>
+      <tr><td class="num">7</td><td>Grain on non-metals; Thin film</td><td>Woven Cotton, Oil Slick</td><td class="num">2</td><td class="num">32</td></tr>
+      <tr><td class="num">8</td><td>Thin shell; Subsurface</td><td>Soap Bubble, Skin</td><td class="num">2</td><td class="num">34</td></tr>
+      <tr><td class="num">9</td><td>none (presets only)</td><td>Marble, Candle Wax</td><td class="num">2</td><td class="num">36</td></tr>
+      <tr><td class="num">10</td><td>Metal by color (#1 of the Capability Plan)</td><td>Brass, Bronze, Rose Gold, Pewter</td><td class="num">4</td><td class="num">40</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>Tested in Play:</b> stages 1 to 7 confirmed by you. Stages 8, 9 and 10 (Soap Bubble, Skin, Marble, Candle Wax, Brass, Bronze, Rose Gold, Pewter) are waiting for your Play test.</p>
+</section>
+
+<section class="block" id="kinds">
+  <div class="kicker">Your list</div>
+  <h2 class="sec">Material kinds and what they are built from</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Material</th><th>Built from</th><th>Presets</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="name">Plaster, chalk, matte wood, stone, painted wall</td><td>Dielectric</td><td>Dielectric_Plaster, _Chalk, _MatteWood, _Stone, _PaintedWall</td><td>Built</td></tr>
+      <tr><td class="name">Gold, copper, silver, aluminum, raw steel</td><td>Conductor</td><td>Conductor_Gold, _Copper, _Silver, _Aluminum, _RawSteel</td><td>Built</td></tr>
+      <tr><td class="name">Glass, water, ice</td><td>Transmissive</td><td>Transmissive_Glass, _Water, _Ice</td><td>Built</td></tr>
+      <tr><td class="name">Colored glass</td><td>Transmissive, color set per preset</td><td>none yet</td><td>Capability built; no preset (values need sources)</td></tr>
+      <tr><td class="name">Frosted glass</td><td>Transmissive + roughness</td><td>Transmissive_FrostedGlass</td><td>Built</td></tr>
+      <tr><td class="name">Milky glass, cloudy ice, murky water</td><td>Transmissive + scattering</td><td>Transmissive_CloudyIce</td><td>Built; milky glass and murky water have no preset</td></tr>
+      <tr><td class="name">Ice with lines, cracks or bubbles</td><td>Transmissive + inclusions</td><td>Transmissive_CrackedIce</td><td>Built</td></tr>
+      <tr><td class="name">Rippled water</td><td>Transmissive + wave surface</td><td>Transmissive_RippledWater</td><td>Built</td></tr>
+      <tr><td class="name">Gem (diamond, sapphire)</td><td>Transmissive, one index per channel (Abbe number)</td><td>Transmissive_Diamond, _Sapphire</td><td>Built</td></tr>
+      <tr><td class="name">Skin, candle wax, marble, leaf</td><td>Transmissive + Subsurface</td><td>Transmissive_Skin, _CandleWax, _Marble</td><td>Built; leaf has no preset (needs the thin sheet)</td></tr>
+      <tr><td class="name">Car paint</td><td>Dielectric + Clearcoat</td><td>Dielectric_CarPaint</td><td>Built (solid color, no metal flakes)</td></tr>
+      <tr><td class="name">Varnished wood, glazed ceramic</td><td>Dielectric + Clearcoat</td><td>Dielectric_VarnishedWood, _GlazedCeramic</td><td>Built</td></tr>
+      <tr><td class="name">Brushed metal</td><td>Conductor + Anisotropy</td><td>Conductor_BrushedSteel, _BrushedAluminum</td><td>Built</td></tr>
+      <tr><td class="name">Satin, velvet</td><td>Dielectric + Sheen</td><td>Dielectric_Satin, _Velvet</td><td>Built</td></tr>
+      <tr><td class="name">Woven fabric</td><td>Dielectric + Sheen + Anisotropy</td><td>Dielectric_WovenCotton</td><td>Built</td></tr>
+      <tr><td class="name">Soap bubble</td><td>Transmissive + Thin film (shell)</td><td>Transmissive_SoapBubble</td><td>Built</td></tr>
+      <tr><td class="name">Oil slick</td><td>Dielectric + Thin film</td><td>Dielectric_OilSlick</td><td>Built</td></tr>
+      <tr><td class="name">Display screen</td><td>Dielectric + Emission</td><td>Dielectric_DisplayScreen</td><td>Built</td></tr>
+      <tr><td class="name">Neon tube</td><td>Transmissive + Emission</td><td>Transmissive_NeonTube</td><td>Built (a sphere here, not a tube)</td></tr>
+      <tr><td class="name">Brass, bronze, rose gold, pewter</td><td>Conductor, Color input</td><td>Conductor_Brass, _Bronze, _RoseGold, _Pewter</td><td>Built (added after your list)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The two ground presets (Ground Light, Ground Dark) are the checkered floor used for validation; they are counted in the 40 but are not in your list.</p>
+</section>
+
+<section class="block" id="gaps">
+  <div class="kicker">Gaps</div>
+  <h2 class="sec">Listed but no preset</h2>
+  <ul class="bul">
+    <li><b>Colored glass:</b> the capability exists; no preset yet, values need sources.</li>
+    <li><b>Milky glass, murky water:</b> the scattering capability exists; only Cloudy Ice has a preset.</li>
+    <li><b>Leaf:</b> needs the thin translucent sheet (#8 of the Capability Plan).</li>
+  </ul>
+</section>
+</main>
+</div>
+<footer>Counted from the LightingMaterials folder on 5 December 2026. No project files were changed to make this page.</footer>
+</div>
+
+</body></html>

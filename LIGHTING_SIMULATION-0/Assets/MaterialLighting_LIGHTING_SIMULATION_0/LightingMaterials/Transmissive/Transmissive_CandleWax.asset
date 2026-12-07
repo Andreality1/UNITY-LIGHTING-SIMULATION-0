@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_CandleWax
+  m_EditorClassIdentifier: 
+  notes: 'Ivory candle wax (paraffin, index 1.44). Color 0.86 / 0.80 / 0.62, mean free path 1.5 / 1.2 / 0.9 mm, g 0 and surface roughness 0.2: all REPRESENTATIVE, not measured. No flame or glow.'
+  subsurface:
+    on: 1
+    color: {r: 0.86, g: 0.8, b: 0.62, a: 1}
+    meanFreePathMM: {x: 1.5, y: 1.2, z: 0.9}
+    anisotropyG: 0
+    stepBudget: 2048
+  indexN: 1.44
+  slabTransmittance: {r: 1, g: 1, b: 1, a: 1}
+  surfaceRoughness: 0.2
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: 0
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1
+  waveHeightMM: 0
+  waveLengthMM: 8
+  waveSeed: 1
+  abbeNumber: 0

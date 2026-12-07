@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_FrostedGlass
+  m_EditorClassIdentifier: 
+  notes: 'Frosted (sandblasted) soda-lime glass. Index 1.52. Roughness 0.35: REPRESENTATIVE, not measured. Transmittance of 1 cm as the clear glass preset.'
+  indexN: 1.52
+  slabTransmittance: {r: 0.99, g: 0.99, b: 0.99, a: 1}
+  surfaceRoughness: 0.35
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: 0
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1

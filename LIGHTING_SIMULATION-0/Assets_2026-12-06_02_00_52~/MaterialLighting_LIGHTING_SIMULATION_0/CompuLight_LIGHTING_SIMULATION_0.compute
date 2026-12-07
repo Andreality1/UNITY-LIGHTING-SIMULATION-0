@@ -1,0 +1,646 @@
+// CompuLight_LIGHTING_SIMULATION_0.compute
+// LIGHTING_SIMULATION_0: standalone lighting simulation (template). Driven by MainLight_LIGHTING_SIMULATION_0.cs.
+// Independent from the mouse sensor shader (Compu_LIGHTING_SIMULATION_0.compute): nothing is shared but the scale.
+//
+// Path tracer: camera ray -> spheres + ground plane + sphere light + sky. At each surface point:
+//   (1) light sampling: a random point of the sphere light, shadow ray, BRDF x cos x light radiance,
+//   (2) material sampling: a new direction from the material, which continues the path (and may hit the light or the sky).
+//   (1) and (2) are joined with multiple importance sampling (power heuristic): tight highlights come from (2), broad
+//   sheens and diffuse light from (1), without double counting.
+// Progressive: each frame adds _SamplesPerFrame samples per pixel to the running average in _Accum.
+// Materials: each object points at a material (an asset file on the C# side). The material data and its precomputed
+// tables are in _LS_Materials / _LS_MaterialTables, the formulas in Material_LIGHTING_SIMULATION_0.hlsl.
+// Scale: 1 scene unit = 10 mm (same as the mouse sensor project).
+#pragma kernel CSMain
+
+#include "Material_LIGHTING_SIMULATION_0.hlsl"
+
+#define T_EPS 1e-4f   // ray-hit tolerance and surface offset (0.001 mm)
+
+// Must match MainLight_LIGHTING_SIMULATION_0.SphereGpu (32 bytes)
+// kind 0 = object sphere. Inclusions inside a transmissive object (generated on the C# side, material = the object's):
+// kind 1 = air bubble (a small sphere), kind 2 = crack (a thin air disc of this radius, normal given by two angles).
+struct SphereData {
+    float3 center;
+    float  radius;
+    int    material;   // index into _LS_Materials
+    float  kind;
+    float  theta;      // crack: normal polar angle from +y. Object sphere: index in _Lights + 1 when it glows, else 0
+    float  phi;        // crack normal: azimuth
+};
+
+StructuredBuffer<SphereData> _Spheres;
+int    _SphereCount;
+
+float  _GroundEnabled;
+float  _GroundY;
+int    _GroundMatA;        // material of the ground (index into _LS_Materials)
+int    _GroundMatB;        // material of the second checker squares
+float  _GroundChecker;     // checker square size (units), 0 = plain
+float  _FurnaceWhite;      // 1 = every body albedo is 1 (white furnace test)
+
+float  _LightEnabled;
+float4 _LightSphere;       // xyz = center, w = radius
+float3 _LightRadiance;     // emitted radiance of the light surface (color x radiance)
+
+float3 _SkyZenith;         // already x sky intensity
+float3 _SkyHorizon;
+float3 _SkyBelow;
+float  _Furnace;           // 1 = white furnace test: the sky is 1 in every direction
+
+int    _MaxBounces;        // most surface scatterings per path (1 = direct light and sky light only)
+int    _SamplesPerFrame;
+int    _FrameIndex;        // 1 on the first frame after a reset
+uint   _Seed;
+int    _ViewMode;          // 0 full, 1 diffuse only, 2 specular only, 3 Fresnel at view, 4 normals, 5 body albedo, 6 specular reflectance
+int    _Lobes;             // LS_LOBE_* mask
+float  _Exposure;
+int    _ToneMap;           // 0 ACES, 1 Reinhard, 2 none
+float  _FireflyClamp;      // largest radiance of one sample, 0 = off
+
+float4x4 _CameraToWorld;
+float4x4 _CameraInverseProjection;
+
+int    _TileX;             // first pixel of this dispatch (the renderer splits expensive frames into tiles)
+int    _TileY;
+
+RWTexture2D<float4> _Accum;    // linear running average
+RWTexture2D<float4> _Result;   // shown image
+
+// ------------------------------------------------------------------ random numbers (PCG hash)
+uint PcgHash(uint v) {
+    uint s = v * 747796405u + 2891336453u;
+    uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+    return (w >> 22u) ^ w;
+}
+float Rand(inout uint s) {
+    s = PcgHash(s);
+    return (float)(s >> 8) * (1.0f / 16777216.0f);
+}
+
+// ------------------------------------------------------------------ scene
+struct Hit {
+    float  t;
+    float3 p;
+    float3 n;          // faces the incoming ray
+    int    kind;       // 0 nothing, 1 surface, 2 light
+    bool   front;      // the ray arrives from outside the surface (it enters a sphere)
+    int    incl;       // 0 object surface, 1 bubble, 2 crack
+    float3 c;          // center of the sphere hit (0 for the ground): the ripple pattern is fixed to the object
+    int    light;      // index in _Lights of the glowing sphere hit, -1 = none
+    int    mi;       // material index
+    LSMaterial m;
+};
+
+// Precise form (Haines et al., Ray Tracing Gems ch. 7): the discriminant as r^2 - |oc - b d|^2 instead of b^2 - |oc|^2 + r^2,
+// and the nearer root from c / q, so a small sphere (a bubble) seen from far away keeps its float precision.
+bool RaySphere(float3 o, float3 d, float3 c, float r, float tMax, out float t) {
+    t = 0.0f;
+    float3 oc = o - c;
+    float b = dot(oc, d);
+    float3 qv = oc - b * d;
+    float disc = r * r - dot(qv, qv);
+    if (disc < 0.0f) return false;
+    float sq = sqrt(disc);
+    float cc = dot(oc, oc) - r * r;
+    float q = (b > 0.0f) ? -b - sq : -b + sq;
+    float t0 = (q != 0.0f) ? cc / q : 0.0f;
+    float t1 = q;
+    float tNear = min(t0, t1), tFar = max(t0, t1);
+    t = tNear;
+    if (t <= T_EPS) t = tFar;
+    return t > T_EPS && t < tMax;
+}
+
+// Distance to leave a sphere from a point inside it
+float SphereExit(float3 o, float3 d, float3 c, float r) {
+    float3 oc = o - c;
+    float b = dot(oc, d);
+    float cc = dot(oc, oc) - r * r;
+    float3 qv = oc - b * d;
+    float sq = sqrt(max(r * r - dot(qv, qv), 0.0f));
+    return b > 0.0f ? max(-cc, 0.0f) / (b + sq) : sq - b;
+}
+
+bool Trace(float3 o, float3 d, float tMax, bool withLight, out Hit h) {
+    h.t = tMax;
+    h.p = float3(0.0f, 0.0f, 0.0f);
+    h.n = float3(0.0f, 1.0f, 0.0f);
+    h.kind = 0;
+    h.front = false;
+    h.incl = 0;
+    h.c = float3(0.0f, 0.0f, 0.0f);
+    h.light = -1;
+    h.m = (LSMaterial)0;
+    h.mi = 0;
+    int mat = 0;
+    float t;
+
+    [loop]
+    for (int i = 0; i < _SphereCount; i++) {
+        SphereData s = _Spheres[i];
+        if (s.kind > 1.5f) {
+            // crack: a disc
+            float st = sin(s.theta);
+            float3 nn = float3(st * cos(s.phi), cos(s.theta), st * sin(s.phi));
+            float dn = dot(d, nn);
+            if (abs(dn) > 1e-8f) {
+                t = dot(s.center - o, nn) / dn;
+                float3 q = o + t * d - s.center;
+                if (t > T_EPS && t < h.t && dot(q, q) <= s.radius * s.radius) {
+                    h.t = t;
+                    h.kind = 1;
+                    h.n = nn;
+                    h.incl = 2;
+                    mat = s.material;
+                }
+            }
+        } else if (RaySphere(o, d, s.center, s.radius, h.t, t)) {
+            h.t = t;
+            h.kind = 1;
+            h.n = normalize((o - s.center) + t * d);   // from the center-relative vector: precise for small spheres too
+            h.incl = s.kind > 0.5f ? 1 : 0;
+            h.c = s.center;
+            h.light = s.kind > 0.5f ? -1 : (int)(s.theta + 0.5f) - 1;   // object sphere: theta = light index + 1 when it glows
+            mat = s.material;
+        }
+    }
+
+    if (_GroundEnabled > 0.5f && abs(d.y) > 1e-8f) {
+        t = (_GroundY - o.y) / d.y;
+        if (t > T_EPS && t < h.t) {
+            float3 p = o + t * d;
+            bool second = false;
+            if (_GroundChecker > 0.0f) {
+                float k = floor(p.x / _GroundChecker) + floor(p.z / _GroundChecker);
+                second = frac(k * 0.5f) > 0.25f;
+            }
+            h.t = t;
+            h.kind = 1;
+            h.n = float3(0.0f, 1.0f, 0.0f);
+            h.incl = 0;
+            h.c = float3(0.0f, 0.0f, 0.0f);
+            h.light = -1;
+            mat = second ? _GroundMatB : _GroundMatA;
+        }
+    }
+
+    if (withLight && _LightEnabled > 0.5f && RaySphere(o, d, _LightSphere.xyz, _LightSphere.w, h.t, t)) {
+        h.t = t;
+        h.kind = 2;
+    }
+
+    if (h.kind != 0) {
+        h.p = o + h.t * d;
+        h.front = dot(h.n, d) < 0.0f;   // the outward normal faces the ray: it arrives from outside
+        if (!h.front) h.n = -h.n;
+    }
+    h.mi = mat;
+    if (h.kind == 1) h.m = _LS_Materials[mat];   // fetched once, for the nearest hit only
+    return h.kind != 0;
+}
+
+bool Occluded(float3 o, float3 d, float tMax) {
+    Hit h;
+    return Trace(o, d, tMax, false, h);
+}
+
+float3 Sky(float3 d) {
+    if (_Furnace > 0.5f) return float3(1.0f, 1.0f, 1.0f);
+    if (d.y < 0.0f) return _SkyBelow;
+    return lerp(_SkyHorizon, _SkyZenith, sqrt(saturate(d.y)));
+}
+
+// ------------------------------------------------------------------ lights (the lamp and glowing spheres)
+// _Lights: the lamp first (when on), then every library sphere whose material glows at its surface. Light sampling picks
+// ONE light per surface point, with probability proportional to its brightness x how large it looks from there (the
+// solid angle of its cone), then aims one shadow ray at it. Lights entirely behind the surface get no chance.
+// Must match MainLight_LIGHTING_SIMULATION_0.LightGpu (32 bytes).
+struct LSLight {
+    float3 center;
+    float  radius;
+    float3 radiance;   // the lamp: its radiance; a glowing sphere: its peak radiance (only used to pick lights)
+    int    material;   // -1 = the lamp (even radiance); else the glowing sphere's material (its beam and coat)
+};
+StructuredBuffer<LSLight> _Lights;
+int _LightCount;
+
+// Solid angle of a sphere seen from p is a cone: 1 - cos(half angle) = sin^2 / (1 + cos) (stable for small, far lights)
+float ConeOneMinusCos(float3 p, float3 c, float r) {
+    float3 d = c - p;
+    float d2 = dot(d, d);
+    float r2 = r * r;
+    if (d2 <= r2) return 0.0f;
+    float sin2 = r2 / d2;
+    return sin2 / (1.0f + sqrt(1.0f - sin2));
+}
+
+// How strongly light i should be picked at point p with normal n: brightness x solid angle / 2 pi. 0 when the light lies
+// entirely behind the surface (its center at least one radius below the tangent plane).
+float LightWeight(int i, float3 p, float3 n) {
+    LSLight lt = _Lights[i];
+    if (dot(lt.center - p, n) <= -lt.radius) return 0.0f;
+    return LS_Luminance(lt.radiance) * ConeOneMinusCos(p, lt.center, lt.radius);
+}
+
+// Solid-angle pdf with which light sampling at (p, n) produces a direction toward light i (pick x cone)
+float LightPdfOf(int i, float3 p, float3 n) {
+    if (i < 0 || i >= _LightCount) return 0.0f;
+    float sum = 0.0f, wi = 0.0f;
+    [loop]
+    for (int j = 0; j < _LightCount; j++) {
+        float w = LightWeight(j, p, n);
+        sum += w;
+        if (j == i) wi = w;
+    }
+    if (sum <= 0.0f || wi <= 0.0f) return 0.0f;
+    return (wi / sum) / (LS_TWO_PI * ConeOneMinusCos(p, _Lights[i].center, _Lights[i].radius));
+}
+
+// Picks one light at (p, n). prob = chance of the light picked.
+bool PickLight(float3 p, float3 n, float u, out int idx, out float prob) {
+    idx = -1; prob = 0.0f;
+    float sum = 0.0f;
+    [loop]
+    for (int j = 0; j < _LightCount; j++) sum += LightWeight(j, p, n);
+    if (sum <= 0.0f) return false;
+    float target = u * sum, acc = 0.0f;
+    [loop]
+    for (int k = 0; k < _LightCount; k++) {
+        float w = LightWeight(k, p, n);
+        acc += w;
+        if (w > 0.0f) { idx = k; prob = w / sum; if (target < acc) break; }
+    }
+    return idx >= 0;
+}
+
+// Uniform direction inside the cone of light i. dist = distance to its surface along wi, pdf = solid-angle pdf of the cone.
+bool LightSample(int i, float3 p, float2 u, out float3 wi, out float dist, out float pdf) {
+    wi = float3(0.0f, 1.0f, 0.0f); dist = 0.0f; pdf = 0.0f;
+    LSLight lt = _Lights[i];
+    float omc = ConeOneMinusCos(p, lt.center, lt.radius);
+    if (omc <= 0.0f) return false;
+    float3 d = lt.center - p;
+    float3 w = normalize(d);
+    float cosT = 1.0f - u.x * omc;
+    float sinT = sqrt(max(1.0f - cosT * cosT, 0.0f));
+    float phi = LS_TWO_PI * u.y;
+    float3 t, b;
+    LS_BuildFrame(w, t, b);
+    wi = normalize(t * (sinT * cos(phi)) + b * (sinT * sin(phi)) + w * cosT);
+    float bb = dot(wi, d);
+    float disc = bb * bb - (dot(d, d) - lt.radius * lt.radius);
+    dist = bb - sqrt(max(disc, 0.0f));
+    pdf = 1.0f / (LS_TWO_PI * omc);
+    return dist > 0.0f;
+}
+
+// Radiance light i sends along wi from the point q on its surface
+float3 LightRadianceAt(int i, float3 wi, float3 q) {
+    LSLight lt = _Lights[i];
+    if (lt.material < 0) return lt.radiance;
+    return LS_Emitted(_LS_Materials[lt.material], dot(-wi, normalize(q - lt.center)));
+}
+
+float PowerHeuristic(float a, float b) {
+    float a2 = a * a;
+    return a2 / max(a2 + b * b, 1e-20f);
+}
+
+// ------------------------------------------------------------------ one path
+// Index of the body for this path. A dispersive body (gem) has one index per color: the first time a path meets one, it
+// picks one color at random and from then on carries only that color, times 3, so each color is right on average.
+// hero = the color the path carries, -1 = still all three.
+float BodyIndex(LSMaterial m, inout int hero, inout float3 beta, inout uint rng) {
+    if (!LS_IsDispersive(m)) return m.ior;
+    if (hero < 0) {
+        hero = min((int)(Rand(rng) * 3.0f), 2);
+        beta *= float3(hero == 0 ? 3.0f : 0.0f, hero == 1 ? 3.0f : 0.0f, hero == 2 ? 3.0f : 0.0f);
+    }
+    return m.eta[hero];
+}
+
+float3 Radiance(float3 ro, float3 rd, inout uint rng) {
+    bool white = _FurnaceWhite > 0.5f;   // furnace test: body albedo 1
+    float3 L = float3(0.0f, 0.0f, 0.0f);
+    float3 beta = float3(1.0f, 1.0f, 1.0f);
+    float prevPdf = 0.0f;
+    float3 prevPos = ro;
+    float3 prevN = float3(0.0f, 1.0f, 0.0f);             // normal at prevPos (light picking depends on it)
+    bool prevDelta = false;                              // the last event was smooth: light sampling could not have found it
+    float3 mediumGlow = float3(0.0f, 0.0f, 0.0f);         // glow of the body the path is in, per scene unit (neon)
+    bool inMedium = false;                               // the path is inside a transmissive body
+    bool inBubble = false;                               // ...and inside an air bubble of it (air: nothing absorbed or scattered)
+    float3 mediumAbsorption = float3(0.0f, 0.0f, 0.0f);  // the body's absorption per scene unit
+    float3 mediumScattering = float3(0.0f, 0.0f, 0.0f);  // the body's scattering per scene unit
+    float  mediumG = 0.0f;                               // the body's Henyey-Greenstein anisotropy
+    int    hero = -1;                                    // the one color this path carries after a gem (-1 = all three)
+    bool   sss = false;                                  // inside a subsurface body: the walk at the top of the loop
+    int    sssMat = 0;                                   // ...its material
+    float3 sssC = float3(0.0f, 0.0f, 0.0f);              // ...its sphere
+    float  sssR = 0.0f;
+    int    sssSteps = 0;                                 // scattering steps inside so far (whole path)
+    int    sssBudget = 0;                                // the material's step budget
+
+    // _MaxBounces = most surface scatterings per path. A path with N scatterings has N + 1 segments: the last segment
+    // is still traced, but only to collect the light or sky it reaches. Without it, the material-sampling half of the
+    // last scattering's direct light (and its sky light) was lost: the last bounce came out too dark (fixed after validation).
+    [loop]
+    for (int bounce = 0; bounce <= _MaxBounces; bounce++) {
+        Hit h;
+        if (sss) {
+            // Subsurface: a random walk inside the body against its own sphere only (one closed-form solve per step, no
+            // scene trace). The distance is drawn with the extinction of one color picked at random (the hero color after
+            // a gem); the weight sigma_s exp(-sigma_t t) / (mean over colors of sigma_t exp(-sigma_t t)), or the survival
+            // ratio when the surface comes first, keeps every color unbiased. The steps of the whole path count against
+            // the material's step budget; a path that reaches it ends.
+            float3 sigT = mediumAbsorption + mediumScattering;
+            float3 pickW = hero < 0 ? float3(1.0f, 1.0f, 1.0f) / 3.0f : float3(hero == 0 ? 1.0f : 0.0f, hero == 1 ? 1.0f : 0.0f, hero == 2 ? 1.0f : 0.0f);
+            bool reached = false;
+            [loop]
+            for (int step = 0; step < 100000 && sssSteps < sssBudget; step++) {
+                float tExit = SphereExit(ro, rd, sssC, sssR);
+                float uc = Rand(rng);
+                float sj = uc < pickW.x ? sigT.x : (uc < pickW.x + pickW.y ? sigT.y : sigT.z);
+                float t = -log(max(1.0f - Rand(rng), 1e-12f)) / max(sj, 1e-6f);
+                if (t >= tExit) {
+                    float3 tr = exp(-sigT * tExit);
+                    beta *= tr / max(dot(pickW, tr), 1e-30f);
+                    ro += rd * tExit;
+                    reached = true;
+                    break;
+                }
+                float3 tr = exp(-sigT * t);
+                beta *= mediumScattering * tr / max(dot(pickW, sigT * tr), 1e-30f);
+                ro += rd * t;
+                rd = LS_SampleHG(rd, mediumG, float2(Rand(rng), Rand(rng)));
+                sssSteps++;
+                if (sssSteps >= 4) {
+                    float q = saturate(max(beta.r, max(beta.g, beta.b)));
+                    if (Rand(rng) > q) break;
+                    beta /= max(q, 1e-4f);
+                }
+            }
+            if (!reached) break;   // ended inside: by the roulette, or the step budget
+            // the surface point reached from inside
+            h.t = 0.0f;
+            h.p = ro;
+            h.n = -normalize(ro - sssC);
+            h.kind = 1;
+            h.front = false;
+            h.incl = 0;
+            h.c = sssC;
+            h.light = -1;
+            h.mi = sssMat;
+            h.m = _LS_Materials[sssMat];
+        } else {
+            if (!Trace(ro, rd, 1e30f, true, h)) {
+                L += beta * Sky(rd);   // the sky is only reached by material sampling: weight 1
+                break;
+            }
+            // inside a transmissive body the light is absorbed along the way (Beer-Lambert), per color, and may scatter.
+            // Scattering: a distance is drawn with the average scattering coefficient; the per-color weight
+            // sigma_s(c) exp(-sigma_t(c) t) / (avg exp(-avg t)) (or the survival ratio when the surface comes first) keeps every
+            // color unbiased.
+            if (inMedium && !inBubble) {
+                float sAvg = (mediumScattering.r + mediumScattering.g + mediumScattering.b) / 3.0f;
+                float3 sigT = mediumAbsorption + mediumScattering;
+                // a glowing body (neon): the glow along this whole piece of path, in closed form,
+                // glow x (1 - exp(-sigma_t d)) / sigma_t per color (glow x d when clear). Scattering is then handled as before:
+                // what scatters into the path is carried by the continuing path.
+                if (max(mediumGlow.r, max(mediumGlow.g, mediumGlow.b)) > 0.0f) {
+                    float3 seg = float3(sigT.r > 1e-6f ? (1.0f - exp(-sigT.r * h.t)) / sigT.r : h.t,
+                                        sigT.g > 1e-6f ? (1.0f - exp(-sigT.g * h.t)) / sigT.g : h.t,
+                                        sigT.b > 1e-6f ? (1.0f - exp(-sigT.b * h.t)) / sigT.b : h.t);
+                    L += beta * mediumGlow * seg;
+                }
+                if (sAvg > 0.0f) {
+                    float ts = -log(max(1.0f - Rand(rng), 1e-12f)) / sAvg;
+                    if (ts < h.t) {
+                        if (bounce == _MaxBounces) break;
+                        beta *= mediumScattering * exp(-sigT * ts) / (sAvg * exp(-sAvg * ts));
+                        ro = ro + rd * ts;
+                        rd = LS_SampleHG(rd, mediumG, float2(Rand(rng), Rand(rng)));
+                        prevDelta = true;   // no light sampling inside a body: the lamp is found by chance paths
+                        if (bounce >= 2) {
+                            float q = saturate(max(beta.r, max(beta.g, beta.b)));
+                            if (Rand(rng) > q) break;
+                            beta /= max(q, 1e-4f);
+                        }
+                        continue;
+                    }
+                    beta *= exp(-sigT * h.t) / exp(-sAvg * h.t);
+                } else {
+                    beta *= exp(-mediumAbsorption * h.t);
+                }
+            }
+        }
+        if (h.kind == 2) {   // the lamp (light 0 when it is on)
+            float w = (bounce == 0 || prevDelta) ? 1.0f : PowerHeuristic(prevPdf, LightPdfOf(0, prevPos, prevN));
+            L += beta * _LightRadiance * w;
+            break;
+        }
+        // a glowing surface: its light, weighted against light sampling when it is in the light list. The surface also
+        // reflects, so the path goes on.
+        if (h.front && LS_GlowsAtSurface(h.m)) {
+            float w = (bounce == 0 || prevDelta || h.light < 0) ? 1.0f : PowerHeuristic(prevPdf, LightPdfOf(h.light, prevPos, prevN));
+            L += beta * LS_Emitted(h.m, dot(-rd, h.n)) * w;
+        }
+        if (bounce == _MaxBounces) break;   // no scattering left on this path
+
+        if (h.incl == 2) {
+            // crack: a thin air sheet inside the body. It reflects with the sheet reflectance, otherwise the light passes
+            // straight on (both faces bend it back to the same direction).
+            float cosI = abs(dot(rd, h.n));
+            float nb = BodyIndex(h.m, hero, beta, rng);
+            if (Rand(rng) < LS_SheetReflectance(cosI, nb)) {
+                rd = reflect(rd, h.n);
+                ro = h.p + h.n * T_EPS;
+            } else {
+                ro = h.p + rd * T_EPS;
+            }
+            prevDelta = true;
+        } else if (LS_IsShell(h.m)) {
+            // thin shell (soap bubble): air on both sides of a film. Reflected with the film's reflectance per color (picked
+            // with the mean over the colors, then weighted per color), otherwise the light goes straight through: the two
+            // faces of the film bend it back to the same direction. Nothing is absorbed: reflected + through = 1 per color.
+            LSCaps fc = LS_GetCaps(h.m);
+            float3 R = LS_FilmReflectance(fc, abs(dot(rd, h.n)), LS_FilmThickness(fc, h.p - h.c));
+            float P = hero < 0 ? (R.r + R.g + R.b) / 3.0f : (hero == 0 ? R.r : (hero == 1 ? R.g : R.b));
+            if (Rand(rng) < P) {
+                beta *= R / max(P, 1e-8f);
+                rd = reflect(rd, h.n);
+                ro = h.p + h.n * T_EPS;
+            } else {
+                beta *= (1.0f - R) / max(1.0f - P, 1e-8f);
+                ro = h.p + rd * T_EPS;
+            }
+            prevDelta = true;
+        } else if (LS_IsDelta(h.m)) {
+            // transmissive surface (glass, water, ice; smooth or frosted) or an air bubble inside it: reflect or refract,
+            // no light sampling. Bubble: from the body (n) into air (1) when entering, back when leaving.
+            bool bubble = h.incl == 1;
+            float nb = BodyIndex(h.m, hero, beta, rng);   // a gem: the index of the color this path carries
+            float n1, n2, rough;
+            if (bubble) { n1 = h.front ? nb : 1.0f; n2 = h.front ? 1.0f : nb; rough = 0.0f; }
+            else        { n1 = h.front ? 1.0f : nb; n2 = h.front ? nb : 1.0f; rough = h.m.roughness; }
+            // ripples: the normal is tilted by the slope of the waves. A ray that would arrive from behind the tilted
+            // surface uses the flat one.
+            float3 ns = h.n;
+            if (!bubble && h.m.waveAmp > 0.0f) {
+                ns = LS_WaveNormal(h.n, h.p - h.c, h.front ? 1.0f : -1.0f, h.m.waveAmp, h.m.waveK, (uint)h.m.waveSeed);
+                if (dot(-rd, ns) <= 0.0f) ns = h.n;
+            }
+            float3 nd; bool refr; float wgt;
+            LS_SampleInterface(rd, ns, n1, n2, rough, float3(Rand(rng), Rand(rng), Rand(rng)), nd, refr, wgt);
+            if (wgt <= 0.0f) break;
+            // frosted surface: divide by its single-scattering albedo at this angle (table 0 entering, table 2 leaving)
+            // so the crossing keeps all the light, as a real multiple-scattering surface does
+            if (!bubble && rough > 0.0f)
+                wgt /= max(LS_Table(h.m.tableOffset + (h.front ? 0 : 2 * LS_TABLE_SIZE), dot(-rd, ns)), 0.02f);
+            // a tilted normal can send the light to the wrong side of the real surface (a reflection into the body, a
+            // refraction back out). Mirrored across the real surface, it keeps its event and all of its light.
+            float og = dot(nd, h.n);
+            if (refr ? og >= 0.0f : og <= 0.0f) nd = normalize(nd - 2.0f * og * h.n);
+            beta *= wgt;
+            if (refr) {   // through the surface
+                if (bubble) inBubble = h.front;
+                else {
+                    inMedium = h.front;
+                    mediumAbsorption = h.front ? h.m.absorption : float3(0.0f, 0.0f, 0.0f);
+                    mediumScattering = h.front ? h.m.scattering : float3(0.0f, 0.0f, 0.0f);
+                    mediumG = h.m.hgG;
+                    mediumGlow = h.front ? LS_BodyGlow(h.m) : float3(0.0f, 0.0f, 0.0f);
+                    // a subsurface body: walk inside it from the next step on
+                    sss = h.front && LS_IsSubsurface(h.m);
+                    if (sss) {
+                        sssMat = h.mi;
+                        sssC = h.c;
+                        sssR = length(h.p - h.c);
+                        sssBudget = LS_GetCaps(h.m).sssBudget;
+                    }
+                }
+            }
+            prevDelta = true;
+            ro = h.p + (refr ? -h.n : h.n) * T_EPS;   // start on the side the path continues on
+            rd = nd;
+        } else {
+            float3 t, b;
+            LS_FilmPoint = h.p - h.c;                     // a film's thickness is read there
+            LS_ShadingFrame(h.m, h.n, h.p - h.c, t, b);   // x = the grain on an anisotropic material
+            float3 v = LS_ToLocal(-rd, t, b, h.n);
+            float3 p = h.p + h.n * T_EPS;
+
+            // (1) light sampling: one light picked from the list, one shadow ray
+            int li; float pick;
+            if (_LightCount > 0 && PickLight(p, h.n, Rand(rng), li, pick)) {
+                float3 wi; float dist, pdfCone;
+                if (LightSample(li, p, float2(Rand(rng), Rand(rng)), wi, dist, pdfCone)) {
+                    float3 l = LS_ToLocal(wi, t, b, h.n);
+                    if (l.z > 0.0f) {
+                        float3 f = LS_Eval(h.m, v, l, _Lobes, white);
+                        if (max(f.r, max(f.g, f.b)) > 0.0f && !Occluded(p, wi, dist * 0.999f)) {
+                            float pdfL = pick * pdfCone;
+                            float pdfB = LS_Pdf(h.m, v, l, _Lobes, white);
+                            L += beta * f * l.z * LightRadianceAt(li, wi, p + wi * dist) * (PowerHeuristic(pdfL, pdfB) / pdfL);
+                        }
+                    }
+                }
+            }
+
+            // (2) material sampling: the next direction of the path
+            float3 l;
+            if (!LS_Sample(h.m, v, float3(Rand(rng), Rand(rng), Rand(rng)), _Lobes, white, l)) break;
+            float pdf = LS_Pdf(h.m, v, l, _Lobes, white);
+            if (pdf <= 0.0f) break;
+            beta *= LS_Eval(h.m, v, l, _Lobes, white) * (l.z / pdf);
+            prevPdf = pdf;
+            prevPos = p;
+            prevN = h.n;
+            prevDelta = false;
+            ro = p;
+            rd = normalize(LS_ToWorld(l, t, b, h.n));
+        }
+
+        // Russian roulette from the 3rd bounce: weak paths end at random, survivors are boosted (no bias)
+        if (bounce >= 2) {
+            float q = saturate(max(beta.r, max(beta.g, beta.b)));
+            if (Rand(rng) > q) break;
+            beta /= max(q, 1e-4f);
+        }
+    }
+
+    if (_FireflyClamp > 0.0f) {
+        float m = max(L.r, max(L.g, L.b));
+        if (m > _FireflyClamp) L *= _FireflyClamp / m;
+    }
+    return L;
+}
+
+// Data views: the value itself at the first hit (no lighting, no tone mapping)
+float3 DataView(float3 ro, float3 rd) {
+    Hit h;
+    if (!Trace(ro, rd, 1e30f, true, h)) return float3(0.0f, 0.0f, 0.0f);
+    if (h.kind == 2) return float3(1.0f, 1.0f, 1.0f);
+    if (_ViewMode == 3) {
+        LS_FilmPoint = h.p - h.c;
+        return LS_FresnelAt(h.m, dot(-rd, h.n));   // per channel (metals are tinted)
+    }
+    if (_ViewMode == 4) return h.n * 0.5f + 0.5f;
+    if (_ViewMode == 6) {   // directional specular reflectance Es (Fresnel + roughness + multiple scattering)
+        float es = LS_Es(h.m, dot(-rd, h.n));
+        return float3(es, es, es);
+    }
+    return h.m.albedo;      // body albedo
+}
+
+// ------------------------------------------------------------------ output
+float3 ToneACES(float3 x) {   // Narkowicz 2015 fit
+    return saturate((x * (2.51f * x + 0.03f)) / (x * (2.43f * x + 0.59f) + 0.14f));
+}
+
+float3 LinearToSrgb(float3 c) {
+    c = saturate(c);
+    float3 lo = c * 12.92f;
+    float3 hi = 1.055f * pow(max(c, 1e-6f), 1.0f / 2.4f) - 0.055f;
+    return float3(c.r <= 0.0031308f ? lo.r : hi.r, c.g <= 0.0031308f ? lo.g : hi.g, c.b <= 0.0031308f ? lo.b : hi.b);
+}
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID) {
+    uint width, height;
+    _Result.GetDimensions(width, height);
+    uint2 px = id.xy + uint2(_TileX, _TileY);
+    if (px.x >= width || px.y >= height) return;
+
+    uint rng = PcgHash(px.x + PcgHash(px.y + PcgHash(_Seed)));
+    float3 camPos = _CameraToWorld._m03_m13_m23;
+    int n = max(_SamplesPerFrame, 1);
+    float3 sum = float3(0.0f, 0.0f, 0.0f);
+
+    [loop]
+    for (int s = 0; s < n; s++) {
+        float2 uv = (float2(px) + float2(Rand(rng), Rand(rng))) / float2(width, height);   // anti-aliasing jitter
+        float4 view = mul(_CameraInverseProjection, float4(uv * 2.0f - 1.0f, 0.0f, 1.0f));
+        view /= view.w;
+        float3 rd = normalize(mul(_CameraToWorld, float4(view.xyz, 0.0f)).xyz);
+        if (_ViewMode >= 3) sum += DataView(camPos, rd);
+        else                sum += Radiance(camPos, rd, rng);
+    }
+    float3 frame = sum / (float)n;
+
+    float3 prev = _FrameIndex > 1 ? _Accum[px].rgb : float3(0.0f, 0.0f, 0.0f);
+    float3 acc = lerp(prev, frame, 1.0f / (float)max(_FrameIndex, 1));
+    _Accum[px] = float4(acc, 1.0f);
+
+    float3 shown;
+    if (_ViewMode >= 3) {
+        shown = acc;   // data view: the pixel value is the number (e.g. Fresnel 0.04 = 4 %)
+    } else {
+        float3 x = acc * _Exposure;
+        if (_ToneMap == 0)      x = ToneACES(x);
+        else if (_ToneMap == 1) x = x / (1.0f + x);
+        shown = LinearToSrgb(x);
+    }
+    _Result[px] = float4(shown, 1.0f);
+}

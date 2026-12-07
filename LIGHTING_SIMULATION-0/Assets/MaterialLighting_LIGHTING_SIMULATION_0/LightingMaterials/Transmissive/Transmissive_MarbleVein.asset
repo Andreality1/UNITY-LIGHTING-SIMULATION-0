@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_MarbleVein
+  m_EditorClassIdentifier: 
+  notes: 'Grey vein of marble: the same calcite with dark impurities (graphite, iron minerals), so it absorbs more. Color and mean free path: REPRESENTATIVE (no measurement used). Index 1.5 and polish as Transmissive_Marble. Second material of Transmissive_VeinedMarble.'
+  subsurface:
+    on: 1
+    color: {r: 0.30, g: 0.31, b: 0.33, a: 1}
+    meanFreePathMM: {x: 0.30, y: 0.30, z: 0.30}
+    anisotropyG: 0
+    stepBudget: 4096
+  indexN: 1.5
+  slabTransmittance: {r: 1, g: 1, b: 1, a: 1}
+  surfaceRoughness: 0.05
+  scatteringPerCm: {x: 0, y: 0, z: 0}
+  anisotropyG: 0
+  bubbleCount: 0
+  bubbleSize: 0.06
+  crackCount: 0
+  crackSize: 0.4
+  inclusionSeed: 1
+  waveHeightMM: 0
+  waveLengthMM: 8
+  waveSeed: 1
+  abbeNumber: 0

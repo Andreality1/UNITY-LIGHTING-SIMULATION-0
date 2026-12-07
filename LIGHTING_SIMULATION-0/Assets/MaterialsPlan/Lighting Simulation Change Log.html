@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lighting Simulation Change Log</title>
+<style>
+/* One column log: status first, then file-by-file tables. */
+:root{--bg:#f4f5f6;--fg:#1d2127;--mut:#5a626e;--line:#d8dce1;--card:#fff;--acc:#25607a;--bad:#a33a2a;--ok:#22724a;--warn:#8a6410}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--fg:#e8eaec;--mut:#a0a8b2;--line:#31373e;--card:#1c2025;--acc:#86bdd6;--bad:#e8907f;--ok:#72c79b;--warn:#d9b35a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--fg:#e8eaec;--mut:#a0a8b2;--line:#31373e;--card:#1c2025;--acc:#86bdd6;--bad:#e8907f;--ok:#72c79b;--warn:#d9b35a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,"Segoe UI",sans-serif;padding-block:28px 48px;padding-left:16px;padding-right:16px}
+main{max-width:940px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 10px;border-top:1px solid var(--line);padding-top:14px}
+p,li{max-width:72ch}.mut{color:var(--mut)}
+.s{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+</style>
+<main>
+<h1>Lighting simulation change log</h1>
+<p class="mut">Everything changed for the last four capabilities (Anisotropy, Sheen, Thin film, Subsurface). State as of 4 December 2026, 23:03. Compared against the backup <code>Assets_2026-12-04_18_57_37~</code>. All paths are inside <code>Assets/MaterialLighting_LIGHTING_SIMULATION_0</code>.</p>
+
+<h2>Where it stands</h2>
+<div class="s"><table>
+<tr><th>Item</th><th>State</th></tr>
+<tr><td>Code for the four capabilities</td><td class="ok">Written and on disk</td></tr>
+<tr><td>Checks for the new capabilities (sections B and I to L)</td><td class="ok">39 of 39 passed, run finished 22:54</td></tr>
+<tr><td>Full run, all older sections plus the new ones</td><td class="warn">Not confirmed. Started 22:56, still in section G at 23:03. The older sections A, C, D, F, G and H have no result for the new code</td></tr>
+<tr><td>Added after the 39/39 run (J2b, L7, tighter K1)</td><td class="warn">Not yet confirmed by a finished run</td></tr>
+<tr><td>Report in your project folder</td><td class="warn">Old one from 16:45 (70 of 72). New reports are only in my temporary copy</td></tr>
+<tr><td>Reference page "Material Types and Parameters"</td><td class="warn">Not republished. My local copy is half edited</td></tr>
+</table></div>
+
+<h2>Why it looked like a loop</h2>
+<ul>
+<li>The first full run hung inside one of my own reference tests (soap bubble). It sat idle for a long time before I stopped it.</li>
+<li>After that I went through several rounds of run, find a failure, fix, run again. Each Unity run takes minutes because the shader recompiles.</li>
+<li>Each round fixed a different fault, listed below. It was not the same fix repeated, but I gave you too little sign of that while it ran.</li>
+</ul>
+
+<h2>Faults found and fixed along the way</h2>
+<div class="s"><table>
+<tr><th>Fault</th><th>Effect</th><th>Fix</th></tr>
+<tr><td>Soap bubble reference test</td><td>Validation run stalled</td><td>Rewrote the test to follow the shell exactly</td></tr>
+<tr><td>Shader used <code>?:</code> between two samplers. The GPU language runs both</td><td>Anisotropy gained or lost up to 46 % of the light; every material also ran the film code</td><td>Replaced with <code>if</code>/<code>else</code> and <code>[branch]</code></td></tr>
+<tr><td>Thin film band formula had a break point</td><td>One color dropped to zero at certain thicknesses</td><td>Replaced with a continuous formula</td></tr>
+<tr><td>Thin film looped over 72 color bands on every hit</td><td>Far slower than the plan stated</td><td>Computed once per material into a table the GPU reads</td></tr>
+<tr><td>Preview render too heavy for one GPU job</td><td>Windows reset the graphics driver; black image</td><td>Frames with subsurface now render in 256 px tiles</td></tr>
+</table></div>
+
+<h2>Modified files</h2>
+<div class="s"><table>
+<tr><th>File</th><th>Lines</th><th>What changed</th></tr>
+<tr><td><code>Material_LIGHTING_SIMULATION_0.hlsl</code></td><td>608 → 1116</td><td>Anisotropic GGX with 2D energy tables and grain frame; sheen layer; thin film table lookup; subsurface and thin shell tests; larger capability record; branching fix</td></tr>
+<tr><td><code>CompuLight_LIGHTING_SIMULATION_0.compute</code></td><td>550 → 657</td><td>Subsurface random walk; soap bubble shell; grain frame at each hit; two new data views (grain direction, grain energy); tile offset</td></tr>
+<tr><td><code>MaterialBase_LIGHTING_SIMULATION_0.cs</code></td><td>300 → 544</td><td>Settings for the four capabilities; which combinations are active; capability record 64 → 160 bytes; table slots 6 → 34; film table; Inspector result lines</td></tr>
+<tr><td><code>MaterialDielectric_LIGHTING_SIMULATION_0.cs</code></td><td>217 → 286</td><td>Anisotropy, sheen and thin film support</td></tr>
+<tr><td><code>MaterialConductor_LIGHTING_SIMULATION_0.cs</code></td><td>132 → 175</td><td>Anisotropy and sheen support</td></tr>
+<tr><td><code>MaterialTransmissive_LIGHTING_SIMULATION_0.cs</code></td><td>172 → 241</td><td>Subsurface (color and mean free path) and thin shell support</td></tr>
+<tr><td><code>MaterialMath_LIGHTING_SIMULATION_0.cs</code></td><td>1195, same</td><td>Two helper functions made public</td></tr>
+<tr><td><code>MainLight_LIGHTING_SIMULATION_0.cs</code></td><td>599 → 635</td><td>Film table buffer; tiled rendering; two view modes; scene list labels</td></tr>
+<tr><td><code>Editor/MaterialInspector_LIGHTING_SIMULATION_0.cs</code></td><td>24 → 29</td><td>Four new Inspector sections</td></tr>
+<tr><td><code>Validation/Editor/Validate_LIGHTING_SIMULATION_0.cs</code></td><td>2415 → 2435</td><td>Runs sections I to L; updated limits text</td></tr>
+</table></div>
+
+<h2>New files</h2>
+<div class="s"><table>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><code>MaterialMathCapabilities_LIGHTING_SIMULATION_0.cs</code></td><td>C# math for the four capabilities, used to build tables and as test reference</td></tr>
+<tr><td><code>Validation/Editor/ValidateLayers_LIGHTING_SIMULATION_0.cs</code></td><td>Sections I to L, a shorter "layers only" run, and the preview render</td></tr>
+</table></div>
+<p>Each new file and preset also has its Unity <code>.meta</code> file.</p>
+
+<h2>New material presets</h2>
+<p>None was assigned to any object by me.</p>
+<div class="s"><table>
+<tr><th>Preset</th><th>Values</th></tr>
+<tr><td><code>Conductor_BrushedSteel</code>, <code>Conductor_BrushedAluminum</code></td><td>Metal data as the existing presets; grain values representative</td></tr>
+<tr><td><code>Dielectric_Satin</code>, <code>Dielectric_Velvet</code>, <code>Dielectric_WovenCotton</code></td><td>Representative</td></tr>
+<tr><td><code>Dielectric_OilSlick</code>, <code>Transmissive_SoapBubble</code></td><td>Representative</td></tr>
+<tr><td><code>Transmissive_Skin</code>, <code>Transmissive_Marble</code></td><td>Published measurements (Jensen et al. 2001); surface roughness representative</td></tr>
+<tr><td><code>Transmissive_CandleWax</code></td><td>Representative</td></tr>
+</table></div>
+
+<h2>Changed on disk, not by a command of mine</h2>
+<p><code>Transmissive_NeonTube.asset</code>, <code>Transmissive_Sapphire.asset</code> and <code>Scenes/SampleScene.unity</code> differ from the backup, all stamped 19:23. I find no step of mine that wrote them. Your open Unity editor may have saved them. Please check these three.</p>
+
+<h2>Not done or different from the plan</h2>
+<ul>
+<li>The H7 fix (coat over near-mirror metal, +0.30 %) was part of the plan and was not done.</li>
+<li>Thin film works on dielectrics and soap bubbles, not on metals.</li>
+<li>No fabric weave pattern, and no leaf.</li>
+<li>Sheen was not compared with a real fiber volume model, only with an exact version of its own layer model.</li>
+<li>Clearcoat cannot be combined with anisotropy, sheen or thin film. Thin film cannot be combined with sheen or anisotropy.</li>
+<li>The older G0 failure comes from the Glass preset values and is still there in the last finished full run.</li>
+<li>Subsurface materials stay noisy under a small bright lamp and need many more samples.</li>
+</ul>
+</main>
+
+</body></html>

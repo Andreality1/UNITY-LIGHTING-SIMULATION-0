@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_VarnishedWood
+  m_EditorClassIdentifier: 
+  notes: 'Dielectric_MatteWood (same base values) under an amber varnish: coat index 1.5, roughness 0.12 (satin gloss), tint 0.95 / 0.85 / 0.65 straight on (an aged oil-based varnish). Tint and gloss: REPRESENTATIVE. Wood grain is not modeled.'
+  emission:
+    on: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    strength: 10
+    beamExponent: 0
+  clearcoat:
+    on: 1
+    weight: 1
+    ior: 1.5
+    roughness: 0.12
+    tint: {r: 0.95, g: 0.85, b: 0.65, a: 1}
+  albedoMeaning: 0
+  albedo: {r: 0.45, g: 0.3, b: 0.18, a: 1}
+  roughness: 0.7
+  ior: 1.53
+  diffuseRoughness: 0.3
+  fresnelModel: 1
+  multipleScattering: 1

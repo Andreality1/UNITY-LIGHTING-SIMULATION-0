@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 955c8f8a74ce43f28b6ecfafcf1e8d46, type: 3}
+  m_Name: Conductor_AnodizedTitanium
+  m_EditorClassIdentifier: 
+  notes: 'Anodized titanium: Titanium (n, k as Conductor_Titanium) under a clear oxide film of index 2.3, 20 nm at the top to 250 nm at the bottom so the whole color sequence shows on one sphere (a real part has one thickness). Film index, thicknesses and roughness 0.15 REPRESENTATIVE.'
+  thinFilm:
+    on: 1
+    thicknessTopNM: 20
+    thicknessBottomNM: 250
+    ior: 2.3
+    swirl: 0
+    swirlSeed: 1
+    thinShell: 0
+  inputMode: 0
+  refractiveIndexN: {x: 2.741, y: 2.542, z: 2.267}
+  extinctionK: {x: 3.814, y: 3.435, z: 3.039}
+  roughness: 0.15
+  multipleScattering: 1

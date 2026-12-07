@@ -1,0 +1,403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lighting Simulation Material Catalog</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: the same field-guide frame as the Capability Plan page. Contents rail on the left, a searchable catalog of
+   material tables on the right. Accent: sodium D-line amber (589 nm), the wavelength the project's indices are quoted at. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --sunk:#e9edf2; --fg:#141922; --muted:#58626f; --line:#d5dbe3;
+  --accent:#a35c00; --accent-ink:#ffffff; --accent-soft:#f6e5c9; --code:#edf0f4;
+  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --surface:#151a21; --sunk:#1b2129; --fg:#e6e9ee; --muted:#9aa4b2; --line:#2b323c;
+    --accent:#f0a33b; --accent-ink:#1b1306; --accent-soft:#3a2811; --code:#1d232c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --surface:#151a21; --sunk:#1b2129; --fg:#e6e9ee; --muted:#9aa4b2; --line:#2b323c;
+  --accent:#f0a33b; --accent-ink:#1b1306; --accent-soft:#3a2811; --code:#1d232c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.6}
+@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+a{color:inherit}
+a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3{margin:0;font-family:var(--font-display);line-height:1.2;text-wrap:balance}
+p{margin:0;max-width:72ch}
+.wrap{max-width:1220px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+.top{padding-block:44px 30px;border-bottom:1px solid var(--line);margin-bottom:36px;display:flex;flex-direction:column;gap:12px}
+.eyebrow,.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow{color:var(--muted)}
+.kicker{color:var(--accent)}
+h1{font-size:clamp(32px,4.4vw,46px);font-weight:700;letter-spacing:-.015em}
+.lead{font-size:17px;max-width:70ch}
+.status{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--muted)}
+.status b{color:var(--fg);font-weight:600;margin-right:6px}
+.status a{color:var(--accent);font-weight:500}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:52px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);max-height:calc(100vh - 40px);overflow:auto;font-size:13.5px;padding-bottom:12px}
+.toc h2{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.toc h2:first-child{margin-top:0}
+.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.toc a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:var(--muted);padding:3px 0 3px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--fg)}
+.toc a.active{color:var(--fg);border-left-color:var(--accent);font-weight:500}
+.toc .n{font-family:var(--font-mono);font-size:12px;font-variant-numeric:tabular-nums}
+main{min-width:0;display:flex;flex-direction:column;gap:64px}
+.block{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:16px}
+h2.sec{font-size:clamp(23px,2.6vw,28px);font-weight:600}
+.note{font-size:14px;color:var(--muted)}
+.note b{color:var(--fg);font-weight:600}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.name{font-weight:600;white-space:nowrap}
+td.num{font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.find label{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.find input{font:inherit;font-size:15px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;width:min(340px,100%);min-width:0}
+.find .count{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface);text-decoration:none;white-space:nowrap}
+.chip:hover{border-color:var(--accent)}
+.chip b{font-family:var(--font-mono);font-weight:500;color:var(--accent);margin-left:6px}
+.matgroup{display:flex;flex-direction:column;gap:10px;padding-top:22px;border-top:1px solid var(--line);min-width:0;scroll-margin-top:16px}
+.matgroup h3{font-size:19px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.matgroup h3 .cnt{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--accent)}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:14px}
+ul.bul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:78ch}
+ul.bul b{font-weight:600}
+ol.list{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:10px;max-width:78ch}
+ol.list > li::marker{font-family:var(--font-mono);color:var(--accent);font-size:13px}
+ol.list ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+ol.list b{font-weight:600}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width: 920px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:28px}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 14px}
+  .toc ul{flex-direction:row;flex-wrap:wrap;gap:2px 16px}
+  .toc a,.toc a.active{border-left:0;padding:2px 0}
+}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">LIGHTING_SIMULATION-0 · Unity 2022.3 path tracer · material system</div>
+  <h1>Material Catalog</h1>
+  <p class="lead">With what's built now, 41 new materials need only a material file: no code changes and no shader recompile. Twelve more capabilities would each need code and open further areas. No project files were changed to make this catalog.</p>
+  <div class="status">
+    <span><b>Dated</b>5 December 2026</span>
+    <span><b>Material files</b>41</span>
+    <span><b>Capabilities that need code</b>12</span>
+    <span><b>Step-by-step details</b><a href="https://claude.ai/artifact/AMo6bg1wgoAPJEY8Jcudzn" target="_blank" rel="noopener">Capability Plan page</a></span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <h2>Today</h2>
+  <ul>
+    <li><a href="#combine">What can be combined</a></li>
+  </ul>
+  <h2>Material files</h2>
+  <ul>
+    <li><a href="#metals">Metals <span class="n">7</span></a></li>
+    <li><a href="#coated">Coated surfaces <span class="n">4</span></a></li>
+    <li><a href="#fabrics">Fabrics and everyday <span class="n">5</span></a></li>
+    <li><a href="#iridescence">Iridescence and glow <span class="n">4</span></a></li>
+    <li><a href="#glass">Glass, gems, liquids <span class="n">10</span></a></li>
+    <li><a href="#translucent">Translucent <span class="n">11</span></a></li>
+  </ul>
+  <h2>Beyond material files</h2>
+  <ul>
+    <li><a href="#capabilities">Capabilities that need code <span class="n">12</span></a></li>
+    <li><a href="#checks">How to check a material</a></li>
+    <li><a href="#order">Suggested order</a></li>
+  </ul>
+</nav>
+
+<main>
+<section class="block" id="combine">
+  <div class="kicker">Today</div>
+  <h2 class="sec">What can be combined today</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Capability</th><th>Works on</th><th>Not combined with yet</th></tr></thead>
+    <tbody>
+      <tr><td class="name">Emission</td><td>All three types (inside the body for Transmissive)</td><td>not tested with the others</td></tr>
+      <tr><td class="name">Clearcoat</td><td>Dielectric, Conductor</td><td>grain, sheen, thin film</td></tr>
+      <tr><td class="name">Anisotropy (grain)</td><td>Dielectric, Conductor</td><td>clearcoat, thin film</td></tr>
+      <tr><td class="name">Sheen</td><td>Dielectric</td><td>clearcoat, thin film</td></tr>
+      <tr><td class="name">Thin film</td><td>Dielectric surface; Transmissive as a shell</td><td>clearcoat, sheen, grain, subsurface</td></tr>
+      <tr><td class="name">Subsurface</td><td>Transmissive</td><td>thin shell</td></tr>
+      <tr><td class="name">Tint, inside scattering, frosting, bubbles, cracks, ripples, dispersion</td><td>Transmissive</td><td>bubbles and cracks switch off with subsurface or shell</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>Inspector note.</b> The tooltips for Anisotropy and Thin Film still say "Conductor only" and "Dielectric only". They are to be corrected with the next code change.</p>
+</section>
+
+<section class="block" id="materials">
+  <div class="kicker">41 materials</div>
+  <h2 class="sec">New materials that need only a material file</h2>
+  <p>Each one is a preset made with the capabilities that exist today. Values without a measurement are labeled REPRESENTATIVE.</p>
+  <div class="find">
+    <label for="find-input">Find a material</label>
+    <input id="find-input" type="search" placeholder="Ruby, milk, chromium…" autocomplete="off">
+    <span class="count" id="find-count" aria-live="polite">41 materials</span>
+  </div>
+  <div class="chips">
+    <a class="chip" href="#metals">Metals<b>7</b></a>
+    <a class="chip" href="#coated">Coated surfaces<b>4</b></a>
+    <a class="chip" href="#fabrics">Fabrics and everyday surfaces<b>5</b></a>
+    <a class="chip" href="#iridescence">Iridescence and glow<b>4</b></a>
+    <a class="chip" href="#glass">Glass, gems and liquids<b>10</b></a>
+    <a class="chip" href="#translucent">Translucent<b>11</b></a>
+  </div>
+  <p class="empty" id="find-empty" hidden>No material matches that search. Clear it to see all 41.</p>
+
+  <div class="matgroup" id="metals">
+    <h3>Metals <span class="cnt">7</span></h3>
+    <p class="note">Conductor. n and k are read at about 650 / 550 / 450 nm from refractiveindex.info, as for the existing metals.</p>
+    <div class="tbl"><table class="mat">
+      <thead><tr><th>Material</th><th>Setup</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Chromium</td><td>polished</td><td>Johnson &amp; Christy 1974</td></tr>
+        <tr><td class="name">Nickel</td><td>lightly polished</td><td>Johnson &amp; Christy 1974</td></tr>
+        <tr><td class="name">Titanium</td><td>roughness 0.25</td><td>Johnson &amp; Christy 1974</td></tr>
+        <tr><td class="name">Platinum</td><td>polished</td><td>Rakić et al. 1998</td></tr>
+        <tr><td class="name">Tungsten</td><td>roughness 0.2</td><td>Rakić et al. 1998</td></tr>
+        <tr><td class="name">Brushed Copper</td><td>Copper + grain in circles</td><td>n, k as Copper; grain REPRESENTATIVE</td></tr>
+        <tr><td class="name">Sandblasted Aluminum</td><td>Aluminum, roughness 0.6</td><td>roughness REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="matgroup" id="coated">
+    <h3>Coated surfaces <span class="cnt">4</span></h3>
+    <p class="note">Clearcoat over a Dielectric or Conductor base.</p>
+    <div class="tbl"><table class="mat">
+      <thead><tr><th>Material</th><th>Setup</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Wet Stone</td><td>Stone + water coat (index 1.333, mirror-smooth)</td><td>Physics check: the coat should darken and saturate the stone, as wetting does (Lekner &amp; Dorf 1988)</td></tr>
+        <tr><td class="name">Piano Black</td><td>albedo 0.02 + glossy coat</td><td>REPRESENTATIVE</td></tr>
+        <tr><td class="name">Candy Apple Paint</td><td>rough Aluminum + deep-red tinted coat</td><td>REPRESENTATIVE; the color deepens at grazing angles</td></tr>
+        <tr><td class="name">Lacquered Copper</td><td>Copper + clear coat</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="matgroup" id="fabrics">
+    <h3>Fabrics and everyday surfaces <span class="cnt">5</span></h3>
+    <p class="note">Dielectric, with Sheen and grain where listed. All values REPRESENTATIVE.</p>
+    <div class="tbl"><table class="mat">
+      <thead><tr><th>Material</th><th>Setup</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Silk</td><td>sheen + grain in one direction, smoother body</td></tr>
+        <tr><td class="name">Felt (wool)</td><td>broad sheen (roughness 1), very matte body</td></tr>
+        <tr><td class="name">Dusty Black Plastic</td><td>glossy black + faint grey sheen (dust)</td></tr>
+        <tr><td class="name">Black Rubber</td><td>albedo 0.03, index 1.52, roughness 0.7</td></tr>
+        <tr><td class="name">Glossy Plastic (ABS)</td><td>colored, index 1.54, roughness 0.15</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="matgroup" id="iridescence">
+    <h3>Iridescence and glow <span class="cnt">4</span></h3>
+    <p class="note">Thin film and Emission.</p>
+    <div class="tbl"><table class="mat">
+      <thead><tr><th>Material</th><th>Setup</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Beetle Shell</td><td>black body + film, index 1.56 (chitin), 350–450 nm</td><td>REPRESENTATIVE; real beetles use many layers</td></tr>
+        <tr><td class="name">Black Soap Film</td><td>Soap Bubble at 10–20 nm</td><td>Physics check: should reflect under 1 % straight on, against several % for a thick film</td></tr>
+        <tr><td class="name">Glow-in-the-dark Paint</td><td>pale green + weak green glow</td><td>REPRESENTATIVE</td></tr>
+        <tr><td class="name">Glow Stick</td><td>green glow inside clear plastic (index 1.49)</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="matgroup" id="glass">
+    <h3>Glass, gems and liquids <span class="cnt">10</span></h3>
+    <p class="note">Transmissive.</p>
+    <div class="tbl"><table class="mat">
+      <thead><tr><th>Material</th><th>Setup</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="name">BK7 Optical Glass</td><td>index 1.5168, Abbe 64.17</td><td>Schott datasheet</td></tr>
+        <tr><td class="name">SF11 Flint Glass</td><td>index 1.78472, Abbe 25.68</td><td>Schott datasheet; strong color fringes test dispersion</td></tr>
+        <tr><td class="name">Ruby</td><td>as Sapphire (1.768, Abbe 72.2) + red tint</td><td>tint REPRESENTATIVE</td></tr>
+        <tr><td class="name">Emerald</td><td>index about 1.57–1.58, Abbe about 70</td><td>Abbe derived from gem dispersion; tint REPRESENTATIVE</td></tr>
+        <tr><td class="name">Cubic Zirconia</td><td>index about 2.16, Abbe about 33</td><td>Abbe derived; more "fire" than diamond</td></tr>
+        <tr><td class="name">Amber with Bubbles</td><td>index 1.54, amber tint, 12 bubbles</td><td>tint and bubbles REPRESENTATIVE</td></tr>
+        <tr><td class="name">Cobalt Blue Glass</td><td>deep blue tint</td><td>REPRESENTATIVE</td></tr>
+        <tr><td class="name">Honey</td><td>index about 1.49–1.50, amber, slight scattering</td><td>REPRESENTATIVE</td></tr>
+        <tr><td class="name">Olive Oil</td><td>index about 1.47, yellow-green</td><td>REPRESENTATIVE</td></tr>
+        <tr><td class="name">Milk Glass</td><td>strong inside scattering</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Gem catalogs list "dispersion" instead of an Abbe number. The conversion is Abbe ≈ (index − 1) × 1.71 ÷ dispersion, which gives 55 for diamond and matches the Diamond preset. Moissanite's index of 2.65 is above the current 2.5 limit.</p>
+  </div>
+
+  <div class="matgroup" id="translucent">
+    <h3>Translucent (Subsurface) <span class="cnt">11</span></h3>
+    <p class="note">Transmissive with Subsurface. Measured values from Jensen et al. 2001, Table 1, the same source as Marble and Skin.</p>
+    <div class="tbl"><table class="mat">
+      <thead><tr><th>Material</th><th>Scattering per mm (R / G / B)</th><th>Absorption per mm (R / G / B)</th><th>Expected look</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Whole Milk</td><td class="num">2.55 / 3.21 / 3.77</td><td class="num">0.0011 / 0.0024 / 0.014</td><td>bright warm white; slow</td></tr>
+        <tr><td class="name">Skim Milk</td><td class="num">0.70 / 1.22 / 1.90</td><td class="num">0.0014 / 0.0025 / 0.0142</td><td>bluish, more see-through</td></tr>
+        <tr><td class="name">Cream</td><td class="num">7.38 / 5.47 / 3.15</td><td class="num">0.0002 / 0.0028 / 0.0163</td><td>dense ivory; slowest</td></tr>
+        <tr><td class="name">Apple</td><td class="num">2.29 / 2.39 / 1.97</td><td class="num">0.0030 / 0.0034 / 0.046</td><td>pale yellowish</td></tr>
+        <tr><td class="name">Potato</td><td class="num">0.68 / 0.70 / 0.55</td><td class="num">0.0024 / 0.0090 / 0.12</td><td>yellowish</td></tr>
+        <tr><td class="name">Ketchup</td><td class="num">0.18 / 0.07 / 0.03</td><td class="num">0.061 / 0.97 / 1.45</td><td>deep red, nearly clear at this size</td></tr>
+        <tr><td class="name">Chicken</td><td class="num">0.15 / 0.21 / 0.38</td><td class="num">0.015 / 0.077 / 0.19</td><td>pinkish</td></tr>
+        <tr><td class="name">Skin 1</td><td class="num">0.74 / 0.88 / 1.01</td><td class="num">0.032 / 0.17 / 0.48</td><td>a darker measured skin</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">These convert as Skin did: mean free path = 1 ÷ (scattering + absorption), and the color comes from the walk. The index is REPRESENTATIVE, about 1.33–1.40.</p>
+    <div class="tbl"><table class="mat">
+      <thead><tr><th>Also possible</th><th>Values</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Jade</td><td>REPRESENTATIVE</td></tr>
+        <tr><td class="name">Porcelain</td><td>REPRESENTATIVE</td></tr>
+        <tr><td class="name">Soap Bar</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="block" id="capabilities">
+  <div class="kicker">12 capabilities</div>
+  <h2 class="sec">New capabilities that need code</h2>
+  <p>The step-by-step details for each one are on the <a href="https://claude.ai/artifact/AMo6bg1wgoAPJEY8Jcudzn" target="_blank" rel="noopener">Capability Plan page</a>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Capability</th><th>Opens</th><th>Work</th><th>Extra GPU cost</th></tr></thead>
+    <tbody>
+      <tr><td class="name">Metal by color (Gulbrandsen 2014)</td><td>brass, bronze, rose gold, pewter</td><td>Inspector only</td><td>none</td></tr>
+      <tr><td class="name">Glow by temperature (blackbody)</td><td>hot iron ~1000 K, lava ~1400 K, candle-flame color ~1900 K, filament ~2800 K</td><td>Inspector only; reuses the film's color fit</td><td>none</td></tr>
+      <tr><td class="name">Subsurface from measured values</td><td>the translucent table above, typed in directly</td><td>Inspector only</td><td>none</td></tr>
+      <tr><td class="name">Film on metal</td><td>heat-tinted steel, anodized titanium, bismuth</td><td>table + metal shader path</td><td>low</td></tr>
+      <tr><td class="name">Film on clear bodies</td><td>coated camera lens (about 100 nm)</td><td>glass surface shader</td><td>low</td></tr>
+      <tr><td class="name">Multilayer film</td><td>pearl, jewel beetles, interference paint</td><td>new table builder, small shader change</td><td>low</td></tr>
+      <tr><td class="name">Patterns fixed to the object</td><td>veined marble, wood rings, rust, verdigris, granite, worn paint, lava crust</td><td>shader: one noise value per hit picks one of two materials</td><td>low–medium</td></tr>
+      <tr><td class="name">Thin translucent sheet</td><td>paper lantern, leaf, lampshade, curtain</td><td>shader branch like the bubble's, but diffuse</td><td>medium</td></tr>
+      <tr><td class="name">Flakes and glitter</td><td>metallic car paint, glitter, sparkling snow</td><td>shader</td><td>medium, noisier</td></tr>
+      <tr><td class="name">Clearcoat over grain</td><td>lacquered brushed metal</td><td>coat tables + shader</td><td>low–medium</td></tr>
+      <tr><td class="name">Retroreflection</td><td>road signs, safety tape</td><td>shader</td><td>low</td></tr>
+      <tr><td class="name">Fluorescence (blue to green)</td><td>highlighter, safety yellow</td><td>shader</td><td>low</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="bul">
+    <li><b>Not now:</b> diffraction (CDs, holographic foil, opal fire) and double refraction (calcite). Three color channels are too coarse for them.</li>
+    <li><b>Scene only, no code:</b> the Custom layout can place a glowing sphere inside frosted glass to make a bulb. It handles only one clear body at a time. The subsurface walk ignores objects inside it. Light behind glass is found only by chance, so expect noise. This is untested.</li>
+    <li><b>Before more shader features:</b> add shader keywords, so each scene compiles and runs only the features it uses. The shader already takes 3.4 minutes to compile and declares 88 temporary registers, which tends to slow every scene. The gain hasn't been measured.</li>
+  </ul>
+</section>
+
+<section class="block" id="checks">
+  <div class="kicker">For every new material</div>
+  <h2 class="sec">How to check each new material</h2>
+  <ol class="list">
+    <li><b>Is it allowed?</b> Match its type and capabilities against the first table. If it isn't, it waits for its capability.</li>
+    <li><b>Values:</b> use measured data where a source exists, and record the source in the material's notes. Label everything else REPRESENTATIVE.</li>
+    <li><b>Scale:</b> the row spheres are 3 mm across.
+      <ul>
+        <li>Tints are set per 1 cm but show only about a third of that strength through 3 mm, so tints must be deep to show.</li>
+        <li>Compare the subsurface spread with the 1.5 mm radius.</li>
+      </ul>
+    </li>
+    <li><b>Inspector:</b>
+      <ul>
+        <li>Status reads OK.</li>
+        <li>Metal reflectance matches the source.</li>
+        <li>"Total reflectance with a white body" shows 100 %.</li>
+        <li>There's no subsurface color warning.</li>
+      </ul>
+    </li>
+    <li><b>In Play:</b>
+      <ul>
+        <li>The data views show the Inspector's numbers.</li>
+        <li>In the white furnace test, a material that loses no energy vanishes.</li>
+        <li>The Roughness Sweep layout shows a material from smooth to rough.</li>
+      </ul>
+    </li>
+    <li><b>Cost:</b> compare frame time with the closest existing material, at Samples Per Frame 1.</li>
+    <li><b>Automated checks:</b> the validation script covers the base types, Emission and Clearcoat only. The earlier build's checks for grain, sheen, film and subsurface could be re-added one at a time. They load the GPU heavily, so they run only with Play stopped and with your OK.</li>
+  </ol>
+</section>
+
+<section class="block" id="order">
+  <div class="kicker">Sequence</div>
+  <h2 class="sec">Suggested order</h2>
+  <ol class="list">
+    <li><b>Material files, measured first, in pairs:</b> Chromium and Titanium, then BK7 and SF11, then Whole Milk and Apple. Then the REPRESENTATIVE ones.</li>
+    <li><b>The three Inspector-only capabilities.</b> These need no shader recompile.</li>
+    <li><b>Shader keywords,</b> then the shader capabilities one at a time: film on metal, patterns, thin sheets, then flakes.</li>
+  </ol>
+</section>
+</main>
+</div>
+
+<footer>Reference list from 5 December 2026. Values marked REPRESENTATIVE are estimates, not measurements. No project files were changed to make this page.</footer>
+</div>
+
+<script>
+(function(){
+  try{
+    var input=document.getElementById('find-input');
+    var count=document.getElementById('find-count');
+    var empty=document.getElementById('find-empty');
+    var rows=[].slice.call(document.querySelectorAll('table.mat tbody tr'));
+    var tables=[].slice.call(document.querySelectorAll('table.mat'));
+    var groups=[].slice.call(document.querySelectorAll('.matgroup'));
+    function apply(){
+      var q=(input.value||'').trim().toLowerCase();
+      var shown=0;
+      rows.forEach(function(r){
+        var hit=!q || r.textContent.toLowerCase().indexOf(q)!==-1;
+        r.hidden=!hit;
+        if(hit) shown++;
+      });
+      tables.forEach(function(t){
+        var any=t.querySelectorAll('tbody tr:not([hidden])').length>0;
+        t.parentNode.hidden=!any;
+      });
+      groups.forEach(function(g){
+        g.hidden=g.querySelectorAll('table.mat tbody tr:not([hidden])').length===0;
+      });
+      count.textContent=q ? (shown+' of '+rows.length+' materials match') : (rows.length+' materials');
+      empty.hidden=shown>0;
+    }
+    input.addEventListener('input',apply);
+    apply();
+  }catch(err){}
+  try{
+    var links=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+    var byId={};
+    links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a;});
+    if(!('IntersectionObserver' in window)) return;
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active');});
+          var a=byId[e.target.id];
+          if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'-15% 0px -75% 0px'});
+    Object.keys(byId).forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) obs.observe(el);
+    });
+  }catch(err){}
+})();
+</script>
+
+</body></html>

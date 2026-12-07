@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_WovenCotton
+  m_EditorClassIdentifier: 
+  notes: 'Blue woven cotton: fiber glow plus thread grain in circles around the vertical axis. The sheen tables ignore the grain (approximation). No weave pattern. All values REPRESENTATIVE.'
+  anisotropy:
+    on: 1
+    amount: 0.6
+    grainMode: 0
+    grainAxis: {x: 0, y: 1, z: 0}
+    grainAngleDeg: 0
+  sheen:
+    on: 1
+    weight: 0.8
+    color: {r: 0.85, g: 0.88, b: 0.95, a: 1}
+    roughness: 0.55
+  albedoMeaning: 0
+  albedo: {r: 0.25, g: 0.35, b: 0.55, a: 1}
+  roughness: 0.6
+  ior: 1.5
+  diffuseRoughness: 0.5
+  fresnelModel: 1
+  multipleScattering: 1

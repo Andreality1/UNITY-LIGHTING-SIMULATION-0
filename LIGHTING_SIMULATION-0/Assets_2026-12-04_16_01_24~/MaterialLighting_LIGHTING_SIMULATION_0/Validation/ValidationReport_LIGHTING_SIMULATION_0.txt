@@ -1,0 +1,115 @@
+LIGHTING_SIMULATION_0 - accuracy validation of the material lighting simulation
+Date 2026-12-04 15:43, Unity 2022.3.16f1, GPU NVIDIA GeForce RTX 2050 (Direct3D11)
+PASS / FAIL = a check with a tolerance. INFO = a number worth knowing, no tolerance. Reflectance 1 = 100 %.
+
+A. Material math (C#, double precision)
+---------------------------------------
+  PASS  A1a closed-form azimuthal integral of the rough diffuse body (used by A1b and the tables): largest relative difference to direct integration 3.5E-009
+  PASS  A1b rough diffuse body (EON) keeps all the light: a white body reflects 100 % within 4.6E-009 (diffuse roughness 0.25-1, view 0-89.7 deg)
+  PASS  A2 specular reflectance integration (64x64 vs 512x512 samples): largest difference 0.000016
+  PASS  A3 specular table (32 entries, linear interpolation): largest error 0.00104 (Dielectric_Chalk at 89.1 deg)
+  PASS  A4 white furnace of the dielectric model over its parameter range: total reflectance of a white material 99.99 % to 100.00 % (lowest: roughness 1, IOR 1.3, diffuse roughness 1, 88.9 deg; highest: roughness 0.05, IOR 1.3, diffuse roughness 1, 72.5 deg)
+  PASS  A5 reciprocity f(v, l) = f(l, v): largest relative difference 5.7E-014 over 20000 random direction pairs
+  INFO  A6 Schlick approximation vs exact Fresnel (presets use exact): largest difference: Plaster 3.45 % at 85 deg; Chalk 3.25 % at 85 deg; MatteWood 3.40 % at 85 deg; Stone 3.36 % at 85 deg; PaintedWall 3.64 % at 85 deg; 
+  PASS  A7 observed albedo -> body albedo -> observed albedo: largest round-trip error 6.2E-008
+  INFO  A8 polarization (not simulated): one reflection is exact (7.40 % at the Brewster angle 56.3 deg, n = 1.5); two mirror reflections in a row: model 0.55 %, real 1.09 %. Only light reflected specularly twice or more is affected.
+  INFO  A9 dispersion (not simulated for dielectrics; transmissive gems: G13 to G15): one index for all colors; n = 1.495 .. 1.505 across visible light would give F0 = 3.936 .. 4.064 % (model 4.000 %)
+
+B. GPU vs C#: deterministic views of a sphere
+---------------------------------------------
+  PASS  B1 camera rays and sphere hits (normals view): 3908 pixels, largest error 0.00047, mean 0.000071 (normal components 0..1)
+  PASS  B2 Fresnel reflectance at the view angle (GPU float vs C# double): 3908 pixels, largest error 0.000508, mean 0.0000289
+  PASS  B3 specular reflectance table read on the GPU: 3908 pixels, largest error 0.000058, mean 0.0000050
+
+C. GPU path tracer vs C# reference
+----------------------------------
+  PASS  C1 white furnace, Chalk (rough EON body): 4732 pixels at 1024 samples: GPU mean 0.99987, model 1.00000, difference -0.00013 (noise 0.00020)
+  PASS  C1 white furnace, Stone: 4732 pixels at 1024 samples: GPU mean 0.99992, model 1.00000, difference -0.00008 (noise 0.00015)
+  PASS  C1 white furnace, Ground_Light (Lambert body): 4732 pixels at 1024 samples: GPU mean 1.00003, model 1.00000, difference +0.00003 (noise 0.00011)
+  PASS  C2 colored furnace, Chalk: 4732 pixels x 3 colors at 1024 samples: GPU mean 0.87575, model 0.87585, difference -0.00011 (noise 0.00018)
+  INFO     straight-on pixels, Chalk: GPU (0.8821, 0.8821, 0.8621) vs asset albedo + specular (0.8814, 0.8814, 0.8614)
+  PASS  C2 colored furnace, MatteWood (colored): 4732 pixels x 3 colors at 1024 samples: GPU mean 0.35098, model 0.35098, difference +0.00000 (noise 0.00005)
+  INFO     straight-on pixels, MatteWood (colored): GPU (0.4832, 0.3332, 0.2133) vs asset albedo + specular (0.4833, 0.3333, 0.2133)
+  PASS  C3 direct light (light sampling + material sampling + MIS), Ground_Light, roughness 0.5, Lambert body: 121 pixels at 4096 samples: mean difference -0.003 %, per-pixel noise 0.08 % (largest 0.21 %)
+  PASS  C3 direct light (light sampling + material sampling + MIS), Ground_Light at roughness 0.1 (sharp highlight): 121 pixels at 4096 samples: mean difference -0.009 %, per-pixel noise 0.17 % (largest 1.23 %)
+  PASS  C3 direct light (light sampling + material sampling + MIS), Chalk, roughness 0.95, rough EON body: 121 pixels at 4096 samples: mean difference -0.008 %, per-pixel noise 0.10 % (largest 0.25 %)
+
+D. Convergence and bounce limit
+-------------------------------
+  PASS  D1 no bias: the per-pixel error keeps falling as 1 / sqrt(samples): log-log slope -0.497 (ideal -0.500). Error: 16 samples 0.10984; 64 samples 0.05373; 256 samples 0.02731; 1024 samples 0.01374; 4096 samples 0.00693; 
+  PASS  D2 light kept by the bounce limit (default scene, % of 12 bounces): 1 bounce: 98.01 %; 2 bounces: 99.45 %; 3 bounces: 99.91 %; 4 bounces: 99.96 %; 6 bounces: 99.99 %; 8 bounces: 100.00 %; 12 bounces: 100.00 %; default is 4
+
+F. Conductors (metals)
+----------------------
+  PASS  F1 conductor Fresnel equations vs complex Snell's law (independent computation): largest difference 1.8E-015 (5 metals x 3 colors x 1001 angles)
+  PASS  F2 Fresnel limits: F0 at normal incidence, 100 % at grazing: largest error 2.2E-016
+  INFO  F2 metal color = F0 (red, green, blue): Gold (0.944, 0.776, 0.373); Copper (0.926, 0.721, 0.504); Silver (0.962, 0.949, 0.922); Aluminum (0.912, 0.914, 0.920); RawSteel (0.531, 0.512, 0.496); 
+  PASS  F3 white furnace of a rough metal (F = 1, brute-force integration): 99.98 % to 100.02 % (roughness 0.3-1, view 0-78 deg)
+  PASS  F4 metal reflectance stays at or below 100 % at every angle: largest 98.179 %
+  PASS  F5 reciprocity of the metal BRDF: largest relative difference 7.3E-015
+  PASS  F6 GPU gold Fresnel per color vs C#: 3908 pixels, largest error 0.000353, mean 0.0000093
+  PASS  F7 GPU white furnace, Gold: 4732 pixels at 1024 samples: GPU mean 0.99991, expected 1, difference -0.00009 (noise 0.00014)
+  PASS  F7 GPU white furnace, RawSteel: 4732 pixels at 1024 samples: GPU mean 1.00017, expected 1, difference +0.00017 (noise 0.00011)
+  PASS  F8 GPU metal reflectance per color, Gold: 4732 pixels x 3 colors: GPU mean 0.70970, model 0.70980, difference -0.00010 (noise 0.00010)
+  INFO     straight-on pixels, Gold: GPU (0.9452, 0.7768, 0.3737) vs metal reflectance (0.9442, 0.7761, 0.3734)
+  PASS  F8 GPU metal reflectance per color, Copper: 4732 pixels x 3 colors: GPU mean 0.71949, model 0.71956, difference -0.00007 (noise 0.00009)
+  INFO     straight-on pixels, Copper: GPU (0.9267, 0.7209, 0.5038) vs metal reflectance (0.9256, 0.7201, 0.5032)
+  PASS  F8 GPU metal reflectance per color, Aluminum: 4732 pixels x 3 colors: GPU mean 0.90398, model 0.90407, difference -0.00009 (noise 0.00009)
+  INFO     straight-on pixels, Aluminum: GPU (0.9122, 0.9138, 0.9198) vs metal reflectance (0.9111, 0.9127, 0.9187)
+  PASS  F9 GPU direct light on metal (tinted highlight, light + material sampling + MIS), Copper: 363 values at 4096 samples: mean difference -0.012 %, per-pixel noise 0.53 % (largest 2.47 %)
+  PASS  F9 GPU direct light on metal (tinted highlight, light + material sampling + MIS), Aluminum: 363 values at 4096 samples: mean difference -0.002 %, per-pixel noise 0.43 % (largest 1.78 %)
+
+G. Transmissive (glass, water, ice)
+-----------------------------------
+  FAIL  G0 presets are physically valid (index in range, transmittance between 0 and 1): Glass: n 1.520, absorption per cm (0.0000, 13.8155, 13.8155); Water: n 1.333, absorption per cm (0.0040, 0.0007, 0.0002); Ice: n 1.310, absorption per cm (0.0000, 0.0000, 0.0000); FrostedGlass: n 1.520, absorption per cm (0.0101, 0.0101, 0.0101); CloudyIce: n 1.310, absorption per cm (0.0040, 0.0007, 0.0002); CrackedIce: n 1.310, absorption per cm (0.0040, 0.0007, 0.0002); RippledWater: n 1.333, absorption per cm (0.0040, 0.0007, 0.0002); Diamond: n 2.417, absorption per cm (0.0050, 0.0050, 0.0050); Sapphire: n 1.768, absorption per cm (0.9163, 0.5978, 0.1054); 
+  PASS  G1 refraction follows Snell's law, total internal reflection exactly where it must: largest error 2.2E-016 over 12438 refractions; 7562 total internal reflections, 0 misplaced
+  PASS  G2 slab: a clear slab reflects + transmits 100 %, an absorbing one never more: largest error 2.2E-016
+  PASS  G3 white furnace, perfectly clear glass sphere (reflection and refraction keep all the light): 4740 pixels at 1024 samples: GPU mean 1.00000, expected 1, difference +0.00000 (noise 0.00005)
+  INFO     same, vs the exact value with the same 48-bounce limit: expected 0.99977, difference +0.00023 (noise 0.00005)
+  INFO     same, only pixels facing the camera: 4280 pixels: GPU mean 1.00002, difference +0.00002 (noise 0.00004)
+  PASS  G3b white furnace, glass preset (absorbs about 1 % per cm): GPU vs exact expected value: 4740 pixels at 1024 samples: GPU mean 1.00000, expected 0.99977, difference +0.00023 (noise 0.00005)
+  INFO     same, only pixels facing the camera: 4280 pixels: GPU mean 1.00002, expected 1.00000, difference +0.00002 (noise 0.00004)
+  PASS  G4 refraction and absorption vs exact expected value, clear glass: 4740 pixels x 3 colors at 1024 samples: GPU mean 0.14267, expected 0.14274, difference -0.00008 (noise 0.00006), per-pixel spread 0.0044
+  PASS  G4 refraction and absorption vs exact expected value, water: 4740 pixels x 3 colors at 1024 samples: GPU mean 0.44436, expected 0.44441, difference -0.00005 (noise 0.00007), per-pixel spread 0.0048
+  PASS  G4 refraction and absorption vs exact expected value, test absorber (n 1.5, 1 cm lets through 60 / 80 / 90 %): 4740 pixels x 3 colors at 1024 samples: GPU mean 0.28794, expected 0.28802, difference -0.00008 (noise 0.00007), per-pixel spread 0.0051
+  PASS  G5 Fresnel reflectance of the glass surface, GPU vs C#: 3908 pixels, largest error 0.000503, mean 0.0000283
+  PASS  G6 white furnace, frosted clear glass (roughness 0.3) keeps all the light: 4740 pixels at 1024 samples, 256 bounces: GPU mean 1.00110, expected 1, difference +0.00110 (noise 0.00024)
+  INFO     single-scattering albedo before compensation, entering / leaving: straight on 99.93 % / 98.95 %, at 60 deg 99.39 % / 97.03 %
+  PASS  G6 white furnace, frosted clear glass (roughness 0.6) keeps all the light: 4740 pixels at 1024 samples, 256 bounces: GPU mean 0.99984, expected 1, difference -0.00016 (noise 0.00042)
+  INFO     single-scattering albedo before compensation, entering / leaving: straight on 98.31 % / 85.68 %, at 60 deg 92.97 % / 73.40 %
+  PASS  G7 white furnace, scattering inside (1 / 2 / 4 per cm, g 0.5, nothing absorbed) keeps all the light: 4740 pixels x 3 colors at 1024 samples, 256 bounces: GPU mean 0.99881, expected 1, difference -0.00119 (noise 0.00272)
+  PASS  G8 scattering direction: mean cosine of sampled directions equals g (g = -0.5, 0, 0.3, 0.8): largest difference 0.00184 over 400000 samples each
+  PASS  G9 crack (thin air sheet): reflectance in 0..1, equals the clear-slab formula, 100 % beyond the critical angle: largest difference to the slab formula 4.2E-017
+  PASS  G10 white furnace, clear ice with 20 air bubbles and 4 cracks: GPU vs double-precision twin, same layout and bounce limit: 4740 pixels at 1024 samples, 256 bounces: GPU mean 1.00007, twin 0.99935, difference +0.00071 (noise 0.00019); twin paths cut at the limit 0.025 %
+  INFO     same, 20 air bubbles and 0 cracks: 4740 pixels at 1024 samples, 256 bounces: GPU mean 0.99986, twin 0.99978, difference +0.00009 (noise 0.00014); twin paths cut at the limit 0.004 %
+  INFO     same, 0 air bubbles and 4 cracks: 4740 pixels at 1024 samples, 256 bounces: GPU mean 1.00007, twin 0.99993, difference +0.00014 (noise 0.00010); twin paths cut at the limit 0.006 %
+  PASS  G11 white furnace, clear rippled water (RMS tilt 24.2 deg) keeps all the light: 4740 pixels at 1024 samples, 256 bounces: GPU mean 1.00008, expected 1, difference +0.00008 (noise 0.00021)
+  INFO     RMS tilt shown in the Inspector vs measured on the surface: 24.23 deg shown, 23.98 deg measured on 20000 points
+  PASS  G12 rippled water preset (RMS tilt 13.2 deg) vs C# twin, sky that changes with direction: the mean, and every pixel closer to the twin than to a flat surface: 4740 pixels x 3 colors at 1024 samples: GPU mean 0.42166, twin 0.42212, difference -0.00046 (noise 0.00032); per-pixel spread to the twin 0.0221, to a flat surface 0.2347
+  PASS  G13 index per color (Cauchy curve from n and the Abbe number) vs the measured Sellmeier curves of N-BK7 glass and diamond: N-BK7: nd 1.5168, Abbe 64.2, index R / G / B 1.5159 / 1.5186 / 1.5242; diamond: nd 2.4175, Abbe 55.3, index R / G / B 2.4146 / 2.4231 / 2.4410; largest difference 3.1E-004
+  PASS  G14 white furnace, clear sphere with dispersion (index 1.591 / 1.617 / 1.669), one color per path: keeps all the light in every color: 4740 pixels at 1024 samples, expected 1 in each color: red 1.00059 (noise 0.00064), green 0.99952 (noise 0.00065), blue 0.99989 (noise 0.00065)
+  PASS  G15 dispersion with absorption (index 1.591 / 1.617 / 1.669) vs exact value per color, sky that changes with direction: red: GPU 0.14669, exact 0.14673, difference -0.00004 (noise 0.00013), per-pixel spread 0.0091 (to the green index 0.0095); green: GPU 0.26803, exact 0.26796, difference +0.00007 (noise 0.00023), per-pixel spread 0.0160; blue: GPU 0.43472, exact 0.43471, difference +0.00001 (noise 0.00037), per-pixel spread 0.0258 (to the green index 0.0275)
+
+E. Not covered by these checks: the limits of the model itself
+--------------------------------------------------------------
+  - Geometric optics only: no diffraction, interference or thin-film colors.
+  - 3 color channels (RGB), not a spectrum: dielectrics and metals use one index for all colors (A9); transmissive
+    gems split into 3 indices at 611 / 549 / 464 nm (G13 to G15), so their fire shows 3 colors, not a rainbow. No fluorescence.
+  - Unpolarized light: polarization is not carried from one reflection to the next (A8).
+  - Isotropic surfaces: no direction-dependent highlights (wood grain, brushed metal, fibrous surfaces).
+  - Metals are clean: no oxide or tarnish layer, no thin-film colors; n and k at 3 wavelengths only.
+  - Transmissive: frosted surfaces are single-scattering microfacets divided by their albedo (G6); scattering inside
+    is homogeneous (Henyey-Greenstein); bubbles and cracks are air, placed at random, never overlapping, at most 48 + 16
+    per object; one body at a time (no glass inside water). Ripples tilt the normal only (bump mapping): the outline
+    stays round and the waves cast no shadows on themselves. Gems are spheres, not cut stones; a gem's color split
+    makes each path carry one color, so gems show more color noise; a frosted gem's energy table uses its yellow index.
+    Light that reaches a surface through glass (caustics) or scatters inside a body reaches the lamp only by chance
+    paths: correct on average, but noisy. Frosted, scattering and inclusion looks are checked for energy, not against
+    an exact reference image.
+  - The inside of the material is an ideal rough diffuser (EON shape), not a scattering volume: no sideways light
+    spread under the surface, no sharp back-scatter (opposition) peak of powders such as chalk.
+  - The preset values are REPRESENTATIVE estimates, not measurements of real samples: the biggest uncertainty for how
+    real plaster or chalk looks. They are for visible light; the mouse sensor works at 850 nm, where reflectances differ.
+  - Light and sky are in relative units. Tone mapping and the Gamma color space change only the display, not the data.
+
+RESULT: 52 passed, 1 failed (509 s)

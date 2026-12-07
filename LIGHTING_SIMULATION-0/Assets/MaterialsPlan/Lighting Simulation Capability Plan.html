@@ -1,0 +1,1041 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lighting Simulation Capability Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a builder's field guide. Sticky contents rail on the left, one reading column of capability sheets on the right.
+   Accent: sodium D-line amber (589 nm), the wavelength the project's refractive indices are quoted at. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --sunk:#e9edf2; --fg:#141922; --muted:#58626f; --line:#d5dbe3;
+  --accent:#a35c00; --accent-ink:#ffffff; --accent-soft:#f6e5c9; --code:#edf0f4;
+  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --surface:#151a21; --sunk:#1b2129; --fg:#e6e9ee; --muted:#9aa4b2; --line:#2b323c;
+    --accent:#f0a33b; --accent-ink:#1b1306; --accent-soft:#3a2811; --code:#1d232c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --surface:#151a21; --sunk:#1b2129; --fg:#e6e9ee; --muted:#9aa4b2; --line:#2b323c;
+  --accent:#f0a33b; --accent-ink:#1b1306; --accent-soft:#3a2811; --code:#1d232c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.6}
+@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4{margin:0;font-family:var(--font-display);line-height:1.2;text-wrap:balance}
+p{margin:0;max-width:72ch}
+.wrap{max-width:1220px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+.top{padding-block:44px 30px;border-bottom:1px solid var(--line);margin-bottom:36px;display:flex;flex-direction:column;gap:12px}
+.eyebrow,.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow{color:var(--muted)}
+.kicker{color:var(--accent)}
+h1{font-size:clamp(32px,4.4vw,46px);font-weight:700;letter-spacing:-.015em}
+.lead{font-size:17px;max-width:70ch}
+.status{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--muted)}
+.status b{color:var(--fg);font-weight:600;margin-right:6px}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:52px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);max-height:calc(100vh - 40px);overflow:auto;font-size:13.5px;padding-bottom:12px}
+.toc h2{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.toc h2:first-child{margin-top:0}
+.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.toc a{display:block;text-decoration:none;color:var(--muted);padding:3px 0 3px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--fg)}
+.toc a.active{color:var(--fg);border-left-color:var(--accent);font-weight:500}
+.toc .n{font-family:var(--font-mono);font-size:12px;display:inline-block;min-width:2.1em}
+main{min-width:0;display:flex;flex-direction:column;gap:64px}
+.block{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:16px}
+h2.sec{font-size:clamp(23px,2.6vw,28px);font-weight:600}
+.note{font-size:14px;color:var(--muted)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{margin:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.55;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.c-old{color:var(--muted)}
+.c-new{color:var(--accent);font-weight:500}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fig{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+.fig svg{display:block;width:100%;min-width:720px;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);max-width:80ch}
+.d-box{fill:var(--surface);stroke:var(--line);stroke-width:1.3}
+.d-soft{fill:var(--sunk);stroke:var(--line);stroke-width:1.3}
+.d-start{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4}
+.d-dash{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+.d-t{fill:var(--fg);font-family:var(--font-body);font-size:13px;font-weight:600}
+.d-t2{fill:var(--fg);font-family:var(--font-body);font-size:12.5px;font-weight:600}
+.d-s{fill:var(--muted);font-family:var(--font-body);font-size:11.5px}
+.d-l{fill:var(--muted);font-family:var(--font-body);font-size:11px}
+.d-n{fill:var(--accent);font-family:var(--font-mono);font-weight:500}
+.d-line{fill:none;stroke:var(--muted);stroke-width:1.4}
+.d-head{fill:var(--muted)}
+.d-seg{fill:var(--sunk);stroke:var(--line);stroke-width:1}
+.d-used{fill:var(--muted);fill-opacity:.5;stroke:var(--surface);stroke-width:1.5}
+.d-plan{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.d-free{fill:var(--surface);stroke:var(--muted);stroke-width:1;stroke-dasharray:3 2}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.glance a{font-weight:600;text-decoration:none}
+.glance a:hover{text-decoration:underline}
+.meter{display:inline-flex;gap:3px;margin-right:6px;vertical-align:-1px}
+.meter i{display:block;width:9px;height:9px;border-radius:2px;border:1px solid var(--muted)}
+.meter i.on{background:var(--fg);border-color:var(--fg)}
+.rule{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 16px;font-size:14.5px;max-width:none}
+.sub{display:flex;flex-direction:column;gap:12px;padding-top:20px;border-top:1px solid var(--line);min-width:0}
+h3.subh{font-size:18px;font-weight:600}
+ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:75ch}
+ol.plain li::marker{font-family:var(--font-mono);color:var(--accent);font-size:13px}
+.cap{display:flex;flex-direction:column;gap:18px;padding-top:30px;border-top:1px solid var(--line);min-width:0;scroll-margin-top:16px}
+.cap-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.cap-id{font-family:var(--font-mono);font-size:15px;color:var(--accent);font-weight:500}
+.cap h3{font-size:clamp(21px,2.3vw,24px);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface);white-space:nowrap}
+.tag.step{background:var(--accent-soft);border-color:var(--accent-soft);font-weight:600}
+.touch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.touch ol{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.touch li{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);border:1px dashed var(--line)}
+.touch li.on{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);font-weight:500}
+.touch .lbl{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
+.two > div{display:flex;flex-direction:column;gap:8px;min-width:0}
+h4{font-family:var(--font-mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.part{display:flex;flex-direction:column;gap:8px;min-width:0}
+.steps{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.steps li{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps .place{font-family:var(--font-mono);font-size:12.5px;padding-top:2px}
+.steps .place b{display:inline-block;min-width:1.4em;color:var(--accent);font-weight:500}
+.steps li.same{color:var(--muted);background:var(--sunk)}
+.steps li.same .place b{color:var(--muted)}
+ul.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+ul.checks li{position:relative;padding-left:20px}
+ul.checks li::before{content:"";position:absolute;left:1px;top:.55em;width:8px;height:8px;border:1.5px solid var(--accent);border-radius:2px}
+.step-intro{display:flex;flex-direction:column;gap:10px}
+ol.process{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+ol.process li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+ol.process li:last-child{border-bottom:0}
+ol.process li::before{content:counter(p);font-family:var(--font-mono);color:var(--accent);font-weight:500}
+ul.sources{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:88ch;font-size:14.5px}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width: 920px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:28px}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 14px}
+  .toc ul{flex-direction:row;flex-wrap:wrap;gap:2px 14px}
+  .toc a,.toc a.active{border-left:0;padding:2px 0}
+}
+@media (max-width: 760px){ .two{grid-template-columns:minmax(0,1fr)} }
+@media (max-width: 600px){
+  .steps li{grid-template-columns:minmax(0,1fr);gap:4px}
+  ol.process li{grid-template-columns:28px minmax(0,1fr)}
+}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">LIGHTING_SIMULATION-0 · Unity 2022.3 path tracer · material system</div>
+  <h1>Capability Plan</h1>
+  <p class="lead">Twelve new capabilities for the material system, each laid out step by step: what it does, which files change and in what order, how to check it, and which materials it opens. This page is a plan for your confirmation. No code has changed yet, and none of the twelve exists in the earlier build, so each one is new code built on parts that already work.</p>
+  <div class="status">
+    <span><b>Dated</b>5 December 2026</span>
+    <span><b>Status</b>waiting for your confirmation</span>
+    <span><b>Built so far</b>the ten materials from Brushed Steel to Candle Wax</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <h2>Overview</h2>
+  <ul>
+    <li><a href="#travel">How a capability travels</a></li>
+    <li><a href="#glance">All twelve at a glance</a></li>
+    <li><a href="#groundwork">Groundwork (step B)</a></li>
+    <li><a href="#order">Build order</a></li>
+  </ul>
+  <h2>Step A · Inspector only</h2>
+  <ul>
+    <li><a href="#cap-1"><span class="n">1</span>Metal by color</a></li>
+    <li><a href="#cap-2"><span class="n">2</span>Glow by temperature</a></li>
+    <li><a href="#cap-3"><span class="n">3</span>Measured subsurface</a></li>
+  </ul>
+  <h2>Step C · Film family</h2>
+  <ul>
+    <li><a href="#cap-4"><span class="n">4</span>Film on metal</a></li>
+    <li><a href="#cap-5"><span class="n">5</span>Film on clear bodies</a></li>
+    <li><a href="#cap-6"><span class="n">6</span>Multilayer film</a></li>
+  </ul>
+  <h2>Step D · Surface variation</h2>
+  <ul>
+    <li><a href="#cap-7"><span class="n">7</span>Patterns</a></li>
+    <li><a href="#cap-9"><span class="n">9</span>Flakes and glitter</a></li>
+  </ul>
+  <h2>Step E · New light paths</h2>
+  <ul>
+    <li><a href="#cap-11"><span class="n">11</span>Retroreflection</a></li>
+    <li><a href="#cap-12"><span class="n">12</span>Fluorescence</a></li>
+    <li><a href="#cap-8"><span class="n">8</span>Thin translucent sheet</a></li>
+  </ul>
+  <h2>Step F · Coat over grain</h2>
+  <ul>
+    <li><a href="#cap-10"><span class="n">10</span>Clearcoat over grain</a></li>
+  </ul>
+  <h2>Finish</h2>
+  <ul>
+    <li><a href="#process">Process for each capability</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ul>
+</nav>
+
+<main>
+<section class="block" id="travel">
+  <div class="kicker">How it fits</div>
+  <h2 class="sec">How a capability travels through the project</h2>
+  <p>Every capability added so far, from Brushed Steel to Candle Wax, went through the same eight places. Its settings are edited in the Inspector, checked against the rules, turned into numbers by the C# model, packed for the GPU, uploaded by the renderer, read by the material shader and used by the path loop. The numbers 1 to 8 mark the places each capability below changes.</p>
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 840 300" role="img" aria-label="Data path of a capability. Top row: settings, rules, C# model, GPU data. Bottom row, right to left: renderer, material shader, path loop, image. Materials and checks wrap all of it.">
+        <defs><marker id="ah1" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" class="d-head"/></marker></defs>
+        <rect x="20" y="24" width="150" height="58" rx="6" class="d-box"/>
+        <text x="32" y="48" class="d-t"><tspan class="d-n">1</tspan> Settings</text>
+        <text x="32" y="67" class="d-s">Inspector fields</text>
+        <rect x="230" y="24" width="150" height="58" rx="6" class="d-box"/>
+        <text x="242" y="48" class="d-t"><tspan class="d-n">2</tspan> Rules</text>
+        <text x="242" y="67" class="d-s">may it run here?</text>
+        <rect x="440" y="24" width="150" height="58" rx="6" class="d-box"/>
+        <text x="452" y="48" class="d-t"><tspan class="d-n">3</tspan> C# model</text>
+        <text x="452" y="67" class="d-s">physics and tables</text>
+        <rect x="650" y="24" width="150" height="58" rx="6" class="d-box"/>
+        <text x="662" y="48" class="d-t"><tspan class="d-n">4</tspan> GPU data</text>
+        <text x="662" y="67" class="d-s">flag, record, slots</text>
+        <rect x="650" y="164" width="150" height="58" rx="6" class="d-box"/>
+        <text x="662" y="188" class="d-t"><tspan class="d-n">5</tspan> Renderer</text>
+        <text x="662" y="207" class="d-s">MainLight upload</text>
+        <rect x="440" y="164" width="150" height="58" rx="6" class="d-box"/>
+        <text x="452" y="188" class="d-t"><tspan class="d-n">6</tspan> Material shader</text>
+        <text x="452" y="207" class="d-s">eval, pdf, sample</text>
+        <rect x="230" y="164" width="150" height="58" rx="6" class="d-box"/>
+        <text x="242" y="188" class="d-t"><tspan class="d-n">7</tspan> Path loop</text>
+        <text x="242" y="207" class="d-s">CompuLight compute</text>
+        <rect x="20" y="164" width="150" height="58" rx="6" class="d-soft"/>
+        <text x="32" y="188" class="d-t">Image</text>
+        <text x="32" y="207" class="d-s">pixels accumulate</text>
+        <line x1="170" y1="53" x2="227" y2="53" class="d-line" marker-end="url(#ah1)"/>
+        <text x="200" y="45" text-anchor="middle" class="d-l">on edit</text>
+        <line x1="380" y1="53" x2="437" y2="53" class="d-line" marker-end="url(#ah1)"/>
+        <text x="410" y="45" text-anchor="middle" class="d-l">if allowed</text>
+        <line x1="590" y1="53" x2="647" y2="53" class="d-line" marker-end="url(#ah1)"/>
+        <text x="620" y="45" text-anchor="middle" class="d-l">writes</text>
+        <line x1="725" y1="82" x2="725" y2="161" class="d-line" marker-end="url(#ah1)"/>
+        <text x="735" y="126" class="d-l">uploads</text>
+        <line x1="650" y1="193" x2="593" y2="193" class="d-line" marker-end="url(#ah1)"/>
+        <text x="620" y="185" text-anchor="middle" class="d-l">buffers</text>
+        <line x1="440" y1="193" x2="383" y2="193" class="d-line" marker-end="url(#ah1)"/>
+        <text x="410" y="185" text-anchor="middle" class="d-l">per hit</text>
+        <line x1="230" y1="193" x2="173" y2="193" class="d-line" marker-end="url(#ah1)"/>
+        <text x="200" y="185" text-anchor="middle" class="d-l">radiance</text>
+        <rect x="20" y="246" width="780" height="40" rx="6" class="d-dash"/>
+        <text x="36" y="271" class="d-t"><tspan class="d-n">8</tspan> Materials and checks</text>
+        <text x="232" y="271" class="d-s">presets with sources · C# and shader compile · your Play test with frame time</text>
+      </svg>
+    </div>
+    <figcaption>The path a capability's data takes from the Inspector to the image. Place 2 only decides whether the capability may run on that material. Place 8 wraps every capability: presets with their sources, the two compile checks and your Play test.</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Place</th><th>Where</th><th>What changes there</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1 Settings</td><td><code>MaterialBase_LIGHTING_SIMULATION_0.cs</code> or the type's own file; <code>Editor/MaterialInspector_LIGHTING_SIMULATION_0.cs</code></td><td>A settings class with tooltips, drawn in the Inspector</td></tr>
+      <tr><td class="num">2 Rules</td><td><code>Supports…</code> per type, <code>…Active</code> in MaterialBase</td><td>Which types may use it, what it can't be combined with, and the "ignored" line in the Inspector</td></tr>
+      <tr><td class="num">3 C# model</td><td><code>MaterialMathCapabilities_LIGHTING_SIMULATION_0.cs</code> and the type's <code>Recalculate</code></td><td>The physics in double precision, precomputed tables, the Inspector's result lines</td></tr>
+      <tr><td class="num">4 GPU data</td><td>Bits of <code>type</code>, <code>CapsGpu</code> and its shader mirror <code>LSCaps</code>, table slots, side buffers</td><td>The capability flag, the record fields and the tables the shader reads</td></tr>
+      <tr><td class="num">5 Renderer</td><td><code>MainLight_LIGHTING_SIMULATION_0.cs</code></td><td>Uploads records, tables and any second material; the capability label</td></tr>
+      <tr><td class="num">6 Material shader</td><td><code>Material_LIGHTING_SIMULATION_0.hlsl</code></td><td>Evaluation, probability and sampling functions, and the dispatch that chooses them</td></tr>
+      <tr><td class="num">7 Path loop</td><td><code>CompuLight_LIGHTING_SIMULATION_0.compute</code></td><td>Only when the capability changes where light goes (<code>Radiance</code>, <code>DataView</code>)</td></tr>
+      <tr><td class="num">8 Materials and checks</td><td><code>LightingMaterials/</code>, compile checks, Play</td><td>Presets with sources, the C# and shader compile, your Play test with frame time</td></tr>
+    </tbody>
+  </table></div>
+  <p class="rule"><b>Rule learned in this project.</b> Never choose between two sampling functions with <code>?:</code> in HLSL. Both sides run, and the second overwrites the direction. Use <code>[branch] if / else</code>.</p>
+</section>
+
+<section class="block" id="glance">
+  <div class="kicker">Summary</div>
+  <h2 class="sec">All twelve at a glance</h2>
+  <p>Listed in build order. The numbers come from your table and stay the same everywhere on this page. GPU cost is the extra work for each light path that meets the material.</p>
+  <div class="tbl"><table class="glance">
+    <thead><tr><th>#</th><th>Capability</th><th>Step</th><th>Works on</th><th>Flag</th><th>Shader</th><th>GPU cost</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><a href="#cap-1">Metal by color</a></td><td class="num">A</td><td>Conductor</td><td>none</td><td>no change</td><td><span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>none</td></tr>
+      <tr><td class="num">2</td><td><a href="#cap-2">Glow by temperature</a></td><td class="num">A</td><td>All three types</td><td>none</td><td>no change</td><td><span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>none</td></tr>
+      <tr><td class="num">3</td><td><a href="#cap-3">Subsurface from measured values</a></td><td class="num">A</td><td>Transmissive</td><td>none</td><td>no change</td><td><span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>none</td></tr>
+      <tr><td class="num">4</td><td><a href="#cap-4">Film on metal</a></td><td class="num">C</td><td>Conductor</td><td>reuses 16</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span>low</td></tr>
+      <tr><td class="num">5</td><td><a href="#cap-5">Film on clear bodies</a></td><td class="num">C</td><td>Transmissive</td><td>reuses 16</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span>low</td></tr>
+      <tr><td class="num">6</td><td><a href="#cap-6">Multilayer film</a></td><td class="num">C</td><td>All three types</td><td>reuses 16</td><td>small change</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span>low</td></tr>
+      <tr><td class="num">7</td><td><a href="#cap-7">Patterns</a></td><td class="num">D</td><td>All three types</td><td>new 64</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>low to medium</td></tr>
+      <tr><td class="num">9</td><td><a href="#cap-9">Flakes and glitter</a></td><td class="num">D</td><td>Dielectric, Conductor</td><td>new 128</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>medium, noisier</td></tr>
+      <tr><td class="num">11</td><td><a href="#cap-11">Retroreflection</a></td><td class="num">E</td><td>Dielectric</td><td>new 256</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span>low</td></tr>
+      <tr><td class="num">12</td><td><a href="#cap-12">Fluorescence</a></td><td class="num">E</td><td>Dielectric</td><td>new 512</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span>low</td></tr>
+      <tr><td class="num">8</td><td><a href="#cap-8">Thin translucent sheet</a></td><td class="num">E</td><td>Transmissive</td><td>new 1024</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>medium</td></tr>
+      <tr><td class="num">10</td><td><a href="#cap-10">Clearcoat over grain</a></td><td class="num">F</td><td>Dielectric, Conductor</td><td>existing 2 and 4</td><td>changes</td><td><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>low to medium</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="groundwork">
+  <div class="kicker">Step B</div>
+  <h2 class="sec">Groundwork</h2>
+  <p>Do these before the first capability that changes the shader, so from step C on. Step A needs none of them.</p>
+
+  <div class="sub">
+    <h3 class="subh">B1 · Room for capability flags</h3>
+    <p>Each material's <code>type</code> integer packs three things: the base type, the capability flags and the index of its capability record. Eight bits hold flags and six of them are used. Five of the twelve capabilities need a flag of their own.</p>
+    <figure>
+      <div class="fig">
+        <svg viewBox="0 0 840 236" role="img" aria-label="Bit layout of the material type integer. Today: bits 0 to 7 archetype, 8 to 15 flags with six used and two free, 16 to 30 record index. Planned: bits 0 to 7 archetype, 8 to 19 flags with six used, five planned and one free, 20 to 30 record index up to 2,047.">
+          <text x="40" y="24" class="d-t">Today</text>
+          <text x="328" y="24" text-anchor="middle" class="d-s">flags, bits 8 to 15</text>
+          <rect x="40" y="32" width="192" height="34" class="d-seg"/>
+          <text x="136" y="54" text-anchor="middle" class="d-s">archetype</text>
+          <rect x="232" y="32" width="24" height="34" class="d-used"/>
+          <rect x="256" y="32" width="24" height="34" class="d-used"/>
+          <rect x="280" y="32" width="24" height="34" class="d-used"/>
+          <rect x="304" y="32" width="24" height="34" class="d-used"/>
+          <rect x="328" y="32" width="24" height="34" class="d-used"/>
+          <rect x="352" y="32" width="24" height="34" class="d-used"/>
+          <rect x="376" y="32" width="24" height="34" class="d-free"/>
+          <rect x="400" y="32" width="24" height="34" class="d-free"/>
+          <rect x="424" y="32" width="360" height="34" class="d-seg"/>
+          <text x="604" y="54" text-anchor="middle" class="d-s">record index, up to 32,767</text>
+          <text x="40" y="84" class="d-l">bit 0</text>
+          <text x="232" y="84" text-anchor="middle" class="d-l">8</text>
+          <text x="424" y="84" text-anchor="middle" class="d-l">16</text>
+          <text x="784" y="84" text-anchor="end" class="d-l">30</text>
+          <text x="40" y="124" class="d-t">Planned</text>
+          <text x="376" y="124" text-anchor="middle" class="d-s">flags, bits 8 to 19</text>
+          <rect x="40" y="132" width="192" height="34" class="d-seg"/>
+          <text x="136" y="154" text-anchor="middle" class="d-s">archetype</text>
+          <rect x="232" y="132" width="24" height="34" class="d-used"/>
+          <rect x="256" y="132" width="24" height="34" class="d-used"/>
+          <rect x="280" y="132" width="24" height="34" class="d-used"/>
+          <rect x="304" y="132" width="24" height="34" class="d-used"/>
+          <rect x="328" y="132" width="24" height="34" class="d-used"/>
+          <rect x="352" y="132" width="24" height="34" class="d-used"/>
+          <rect x="376" y="132" width="24" height="34" class="d-plan"/>
+          <rect x="400" y="132" width="24" height="34" class="d-plan"/>
+          <rect x="424" y="132" width="24" height="34" class="d-plan"/>
+          <rect x="448" y="132" width="24" height="34" class="d-plan"/>
+          <rect x="472" y="132" width="24" height="34" class="d-plan"/>
+          <rect x="496" y="132" width="24" height="34" class="d-free"/>
+          <rect x="520" y="132" width="264" height="34" class="d-seg"/>
+          <text x="652" y="154" text-anchor="middle" class="d-s">record index, up to 2,047</text>
+          <text x="40" y="184" class="d-l">bit 0</text>
+          <text x="232" y="184" text-anchor="middle" class="d-l">8</text>
+          <text x="520" y="184" text-anchor="middle" class="d-l">20</text>
+          <text x="784" y="184" text-anchor="end" class="d-l">30</text>
+          <rect x="40" y="208" width="14" height="14" class="d-used"/>
+          <text x="60" y="219" class="d-l">in use (6)</text>
+          <rect x="150" y="208" width="14" height="14" class="d-plan"/>
+          <text x="170" y="219" class="d-l">planned (5)</text>
+          <rect x="268" y="208" width="14" height="14" class="d-free"/>
+          <text x="288" y="219" class="d-l">free</text>
+        </svg>
+      </div>
+      <figcaption>Today the flags have room for eight capabilities and six are used. Widening them to twelve bits leaves room for the five new flags, and the record index still allows 2,047 capability records, far more than a scene uses.</figcaption>
+    </figure>
+<pre><code><span class="c-old">// Material_LIGHTING_SIMULATION_0.hlsl, today</span>
+int    LS_CapFlags(LSMaterial m) { return (m.type &gt;&gt; 8) &amp; 0xFF; }
+LSCaps LS_GetCaps(LSMaterial m)  { return _LS_Caps[m.type &gt;&gt; 16]; }
+<span class="c-new">// planned</span>
+int    LS_CapFlags(LSMaterial m) { return (m.type &gt;&gt; 8) &amp; <span class="c-new">0xFFF</span>; }
+LSCaps LS_GetCaps(LSMaterial m)  { return _LS_Caps[m.type &gt;&gt; <span class="c-new">20</span>]; }
+
+<span class="c-old">// MainLight_LIGHTING_SIMULATION_0.cs, today</span>
+gpu[i].type |= (flags &lt;&lt; 8) | (caps.Count &lt;&lt; 16);
+<span class="c-new">// planned, with a warning above 2,047 records</span>
+gpu[i].type |= (flags &lt;&lt; 8) | (caps.Count &lt;&lt; <span class="c-new">20</span>);</code></pre>
+    <ol class="plain">
+      <li>In <code>Material_LIGHTING_SIMULATION_0.hlsl</code>, mask the flags with <code>0xFFF</code> and read the record index from bit 20.</li>
+      <li>In <code>MainLight_LIGHTING_SIMULATION_0.cs</code>, shift the record index by 20 and warn above 2,047 records.</li>
+      <li>Update the comment on <code>type</code> in <code>MaterialBase_LIGHTING_SIMULATION_0.cs</code>.</li>
+      <li>Check in Play that every existing material renders as before.</li>
+    </ol>
+    <div class="tbl"><table>
+      <thead><tr><th>Flag</th><th>Capability</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Emission</td><td>in use</td></tr>
+        <tr><td class="num">2</td><td>Clearcoat</td><td>in use</td></tr>
+        <tr><td class="num">4</td><td>Anisotropy</td><td>in use</td></tr>
+        <tr><td class="num">8</td><td>Sheen</td><td>in use</td></tr>
+        <tr><td class="num">16</td><td>Thin film</td><td>in use; also carries #4, #5 and #6</td></tr>
+        <tr><td class="num">32</td><td>Subsurface</td><td>in use</td></tr>
+        <tr><td class="num">64</td><td>Patterns (#7)</td><td>planned; free today</td></tr>
+        <tr><td class="num">128</td><td>Flakes and glitter (#9)</td><td>planned; free today</td></tr>
+        <tr><td class="num">256</td><td>Retroreflection (#11)</td><td>planned; needs the wider field</td></tr>
+        <tr><td class="num">512</td><td>Fluorescence (#12)</td><td>planned; needs the wider field</td></tr>
+        <tr><td class="num">1024</td><td>Thin translucent sheet (#8)</td><td>planned; needs the wider field</td></tr>
+        <tr><td class="num">2048</td><td>none</td><td>free</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="sub">
+    <h3 class="subh">B2 · Size check for the GPU records</h3>
+    <p>The capability record is 164 bytes today. That size is typed by hand as <code>CapsStride</code>, and the shader's <code>LSCaps</code> repeats the C# <code>CapsGpu</code> field by field. If the two disagree, every capability reads the wrong numbers and nothing reports an error.</p>
+    <ol class="plain">
+      <li>In MainLight, before creating the buffers, compare <code>Marshal.SizeOf(typeof(CapsGpu))</code> with <code>CapsStride</code>, and <code>Marshal.SizeOf(typeof(Gpu))</code> with <code>GpuStride</code> (128). Log an error and skip the frame if they differ.</li>
+      <li>Every capability below names the record fields it adds. Add them in the same order to <code>CapsGpu</code> and <code>LSCaps</code>.</li>
+    </ol>
+    <p class="note">After all twelve, a record is about 300 bytes. Tables per material grow from 34 slots to 35: one extra 32-float slot for retroreflection.</p>
+  </div>
+
+  <div class="sub">
+    <h3 class="subh">B3 · Lighter shader versions (optional)</h3>
+    <p>The shader takes about 3.4 minutes to compile and declares 88 temporary registers. Every feature added makes every scene a little slower, including scenes that don't use it.</p>
+    <ol class="plain">
+      <li>Keep <code>#pragma kernel CSMain</code> and add a second kernel compiled with a switch, for example <code>#pragma kernel CSMainLite LS_LITE</code>, where <code>LS_LITE</code> leaves the heavy paths out.</li>
+      <li>MainLight picks the lightest kernel that covers the materials in the scene.</li>
+      <li>Measure a plain scene and your full row, before and after.</li>
+    </ol>
+    <p class="note">A row that holds every material still needs the full kernel and gains nothing. Decide after measuring.</p>
+  </div>
+
+  <div class="sub">
+    <h3 class="subh">B4 · Automated checks</h3>
+    <p>The validation script has sections A to H, covering the three base types, Emission and Clearcoat. Each new capability gets its own section that compares the C# reference with the GPU on a small image. The earlier build's sections for anisotropy, sheen, film and subsurface can come back first.</p>
+    <p class="note">These runs load the GPU heavily, so they run only with Play stopped and with your OK.</p>
+  </div>
+</section>
+
+<section class="block" id="order">
+  <div class="kicker">Sequence</div>
+  <h2 class="sec">Build order</h2>
+  <figure>
+    <div class="fig">
+      <svg viewBox="0 0 840 484" role="img" aria-label="Build order in six rows. Step A, three Inspector-only capabilities, starts. Step B groundwork is needed by steps C to F. Step C: film on metal, then film on clear bodies, then multilayer film. Step D: patterns, then flakes. Step E: retroreflection, fluorescence and the translucent sheet. Step F: clearcoat over grain, then metallic car paint, which also needs flakes.">
+        <defs><marker id="ah3" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" class="d-head"/></marker></defs>
+        <text x="20" y="42" class="d-t">Step A</text><text x="20" y="60" class="d-s">Inspector only</text>
+        <text x="20" y="114" class="d-t">Step B</text><text x="20" y="132" class="d-s">Groundwork</text>
+        <text x="20" y="186" class="d-t">Step C</text><text x="20" y="204" class="d-s">Film family</text>
+        <text x="20" y="258" class="d-t">Step D</text><text x="20" y="276" class="d-s">Surface variation</text>
+        <text x="20" y="330" class="d-t">Step E</text><text x="20" y="348" class="d-s">New light paths</text>
+        <text x="20" y="402" class="d-t">Step F</text><text x="20" y="420" class="d-s">Coat over grain</text>
+
+        <rect x="170" y="20" width="190" height="52" rx="6" class="d-start"/>
+        <text x="182" y="42" class="d-t2"><tspan class="d-n">#1</tspan> Metal by color</text><text x="182" y="60" class="d-s">no GPU change</text>
+        <rect x="400" y="20" width="190" height="52" rx="6" class="d-start"/>
+        <text x="412" y="42" class="d-t2"><tspan class="d-n">#2</tspan> Glow by temperature</text><text x="412" y="60" class="d-s">no GPU change</text>
+        <rect x="630" y="20" width="190" height="52" rx="6" class="d-start"/>
+        <text x="642" y="42" class="d-t2"><tspan class="d-n">#3</tspan> Measured subsurface</text><text x="642" y="60" class="d-s">no GPU change</text>
+
+        <rect x="170" y="92" width="190" height="52" rx="6" class="d-soft"/>
+        <text x="182" y="114" class="d-t2">Flag room</text><text x="182" y="132" class="d-s">flags get 12 bits</text>
+        <rect x="400" y="92" width="190" height="52" rx="6" class="d-soft"/>
+        <text x="412" y="114" class="d-t2">Size check</text><text x="412" y="132" class="d-s">record matches stride</text>
+        <rect x="630" y="92" width="190" height="52" rx="6" class="d-soft"/>
+        <text x="642" y="114" class="d-t2">Lighter kernel</text><text x="642" y="132" class="d-s">optional, measure first</text>
+
+        <rect x="170" y="164" width="190" height="52" rx="6" class="d-box"/>
+        <text x="182" y="186" class="d-t2"><tspan class="d-n">#4</tspan> Film on metal</text><text x="182" y="204" class="d-s">reuses the film table</text>
+        <rect x="400" y="164" width="190" height="52" rx="6" class="d-box"/>
+        <text x="412" y="186" class="d-t2"><tspan class="d-n">#5</tspan> Film on clear bodies</text><text x="412" y="204" class="d-s">coating mode</text>
+        <rect x="630" y="164" width="190" height="52" rx="6" class="d-box"/>
+        <text x="642" y="186" class="d-t2"><tspan class="d-n">#6</tspan> Multilayer film</text><text x="642" y="204" class="d-s">a stack of films</text>
+        <line x1="360" y1="190" x2="397" y2="190" class="d-line" marker-end="url(#ah3)"/>
+        <line x1="590" y1="190" x2="627" y2="190" class="d-line" marker-end="url(#ah3)"/>
+
+        <rect x="170" y="236" width="190" height="52" rx="6" class="d-box"/>
+        <text x="182" y="258" class="d-t2"><tspan class="d-n">#7</tspan> Patterns</text><text x="182" y="276" class="d-s">flag 64</text>
+        <rect x="400" y="236" width="190" height="52" rx="6" class="d-box"/>
+        <text x="412" y="258" class="d-t2"><tspan class="d-n">#9</tspan> Flakes and glitter</text><text x="412" y="276" class="d-s">flag 128, cell hash</text>
+        <line x1="360" y1="262" x2="397" y2="262" class="d-line" marker-end="url(#ah3)"/>
+
+        <rect x="170" y="308" width="190" height="52" rx="6" class="d-box"/>
+        <text x="182" y="330" class="d-t2"><tspan class="d-n">#11</tspan> Retroreflection</text><text x="182" y="348" class="d-s">flag 256</text>
+        <rect x="400" y="308" width="190" height="52" rx="6" class="d-box"/>
+        <text x="412" y="330" class="d-t2"><tspan class="d-n">#12</tspan> Fluorescence</text><text x="412" y="348" class="d-s">flag 512</text>
+        <rect x="630" y="308" width="190" height="52" rx="6" class="d-box"/>
+        <text x="642" y="330" class="d-t2"><tspan class="d-n">#8</tspan> Translucent sheet</text><text x="642" y="348" class="d-s">flag 1024, goes last</text>
+
+        <rect x="170" y="380" width="190" height="52" rx="6" class="d-box"/>
+        <text x="182" y="402" class="d-t2"><tspan class="d-n">#10</tspan> Clearcoat over grain</text><text x="182" y="420" class="d-s">coat carries the grain</text>
+        <rect x="400" y="380" width="190" height="52" rx="6" class="d-dash"/>
+        <text x="412" y="402" class="d-t2">Metallic car paint</text><text x="412" y="420" class="d-s">a material: #9 and #10</text>
+        <line x1="360" y1="406" x2="397" y2="406" class="d-line" marker-end="url(#ah3)"/>
+        <path d="M590 262 H612 V406 H593" class="d-line" marker-end="url(#ah3)"/>
+        <text x="606" y="375" text-anchor="end" class="d-l">needs flakes</text>
+
+        <path d="M170 118 H156 V406" class="d-line"/>
+        <line x1="156" y1="190" x2="167" y2="190" class="d-line" marker-end="url(#ah3)"/>
+        <line x1="156" y1="262" x2="167" y2="262" class="d-line" marker-end="url(#ah3)"/>
+        <line x1="156" y1="334" x2="167" y2="334" class="d-line" marker-end="url(#ah3)"/>
+        <line x1="156" y1="406" x2="167" y2="406" class="d-line" marker-end="url(#ah3)"/>
+        <text transform="rotate(-90 146 262)" x="146" y="262" text-anchor="middle" class="d-l">needed by steps C to F</text>
+
+        <rect x="20" y="452" width="16" height="14" rx="3" class="d-start"/>
+        <text x="44" y="463" class="d-l">start here, no GPU change</text>
+        <line x1="224" y1="459" x2="256" y2="459" class="d-line" marker-end="url(#ah3)"/>
+        <text x="264" y="463" class="d-l">build after, reuses its code</text>
+        <rect x="452" y="452" width="16" height="14" rx="3" class="d-dash"/>
+        <text x="476" y="463" class="d-l">a material that needs two capabilities</text>
+      </svg>
+    </div>
+    <figcaption>Step A needs nothing else and can go first, as one round. Step B comes before every step that changes the shader. Within a row, follow the arrows; boxes without arrows can go in any order. Metallic car paint needs both the flakes (#9) and a coat that carries its base's capability (#10).</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Step</th><th>Why it sits there</th></tr></thead>
+    <tbody>
+      <tr><td class="num">A</td><td>No GPU change and no shader recompile. Quick to build and to check against measured data.</td></tr>
+      <tr><td class="num">B</td><td>Makes room for new flags and catches record-size mistakes before they can hide.</td></tr>
+      <tr><td class="num">C</td><td>Reuses the film machinery that already works in Oil Slick and Soap Bubble.</td></tr>
+      <tr><td class="num">D</td><td>Adds variation from point to point; the flakes reuse the pattern's cell hashing.</td></tr>
+      <tr><td class="num">E</td><td>New light paths. The sheet goes last because it changes how lights are picked.</td></tr>
+      <tr><td class="num">F</td><td>The largest C# change, and the one that opens metallic car paint.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="block" id="step-a">
+  <div class="step-intro">
+    <div class="kicker">Step A</div>
+    <h2 class="sec">Inspector only</h2>
+    <p>These three change only C# and the Inspector. The GPU receives the same kind of numbers it receives today, so the shader isn't recompiled. They can be built together in one round.</p>
+  </div>
+
+  <article class="cap" id="cap-1">
+    <div class="cap-head"><span class="cap-id">#1</span><h3>Metal by color</h3></div>
+    <div class="tags"><span class="tag step">Step A</span><span class="tag">Conductor</span><span class="tag">No GPU change</span><span class="tag">No shader recompile</span><span class="tag">No new flag</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 1, 2, 3 and 8"><ol><li class="on">1</li><li class="on">2</li><li class="on">3</li><li>4</li><li>5</li><li>6</li><li>7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Enter a metal by two colors instead of measured n and k: how it reflects straight on, and the tint it takes toward grazing angles. The Inspector turns them into n and k for each color channel, and everything after that is today's metal. It opens alloys that have no measured optical data.</p></div>
+      <div><h4>Model</h4><p>Gulbrandsen 2014. For reflectance r and edge tint g in each channel, n = g(1 − r)/(1 + r) + (1 − g)(1 + √r)/(1 − √r), and k = √[(r(n + 1)² − (n − 1)²)/(1 − r)]. Straight-on reflectance comes back as exactly r.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>In <code>MaterialConductor_LIGHTING_SIMULATION_0.cs</code> add <code>inputMode</code> (Measured n, k or Color), <code>reflectivity</code> and <code>edgeTint</code>, both linear colors, with tooltips.</div></li>
+      <li><span class="place"><b>2</b>Rules</span><div>Color mode replaces the n and k fields. Reflectivity is capped at 0.99 so k stays finite. It works with Clearcoat and Anisotropy like any metal.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>In <code>Recalculate</code>, before the tables are built, Color mode computes n and k per channel and uses them in place of <code>refractiveIndexN</code> and <code>extinctionK</code>. The results list the computed n and k.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below and run the C# compile. No shader compile is needed.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>4 GPU data, 5 Renderer, 6 Material shader, 7 Path loop</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>The Inspector's F0 equals the reflectivity you entered, exactly.</li>
+        <li>Gold entered by color (its measured F0 plus a fitted edge tint) compared with measured gold, angle by angle, in the reflectance table. The largest difference goes in the notes.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">The edge tint is an artistic control. Where a measurement exists, measured n and k stay the better choice.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Brass</td><td>Conductor in Color mode, polished</td><td>F0 from a published table; edge tint REPRESENTATIVE</td></tr>
+        <tr><td>Bronze</td><td>Color mode, roughness 0.25</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Rose Gold</td><td>Color mode, polished</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Pewter</td><td>Color mode, roughness 0.4</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+
+  <article class="cap" id="cap-2">
+    <div class="cap-head"><span class="cap-id">#2</span><h3>Glow by temperature</h3></div>
+    <div class="tags"><span class="tag step">Step A</span><span class="tag">All three types</span><span class="tag">No GPU change</span><span class="tag">No shader recompile</span><span class="tag">No new flag</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 1, 3 and 8"><ol><li class="on">1</li><li>2</li><li class="on">3</li><li>4</li><li>5</li><li>6</li><li>7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Set the color of a glow from a temperature in kelvin, the way hot iron, lava or a lamp filament glows. The strength stays your value, with an option to let the brightness follow the temperature as well.</p></div>
+      <div><h4>Model</h4><p>Planck's law B(λ, T), weighted by the CIE 1931 color-matching functions from 380 to 780 nm, gives XYZ. The fit is the one the thin film already uses (Wyman, Sloan and Shirley 2013, in <code>ThinFilm_LIGHTING_SIMULATION_0.Cmf</code>). The film's matrix turns XYZ into linear sRGB, normalized to luminance 1.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>In <code>EmissionSettings</code> add <code>colorFrom</code> (Color or Temperature), <code>temperatureK</code> (about 800 to 12,000 K) and <code>brightnessFollowsTemperature</code>.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>A new <code>Blackbody_LIGHTING_SIMULATION_0</code> class returns the color and relative brightness for a temperature. <code>EmissionRadiance</code> uses that color. The results show the chromaticity x, y and the RGB.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below and run the C# compile.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>2 Rules (all types, as today), 4 GPU data (the glow color already travels in the capability record), 5 Renderer, 6 Material shader, 7 Path loop</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>2856 K is CIE illuminant A by definition. Its chromaticity must come out near x 0.4476, y 0.4074, within a few thousandths.</li>
+        <li>About 6500 K looks close to neutral white.</li>
+        <li>Below about 1000 K the color lies outside the sRGB range and blue turns negative. It is clamped, and the Inspector says so.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">It is still a glow on a surface or inside a body. A real flame is a glowing gas volume, which this renderer doesn't model.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Hot Iron</td><td>Dielectric, dark rough body, glow at about 1000 K</td><td>temperature REPRESENTATIVE</td></tr>
+        <tr><td>Lava Glow</td><td>About 1400 K; the dark crust needs Patterns (#7)</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Candle-Flame Color</td><td>Small glowing sphere above Candle Wax in the Custom layout, about 1900 K</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Filament</td><td>Tungsten from the material list, about 2800 K</td><td>n, k measured; temperature REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+
+  <article class="cap" id="cap-3">
+    <div class="cap-head"><span class="cap-id">#3</span><h3>Subsurface from measured values</h3></div>
+    <div class="tags"><span class="tag step">Step A</span><span class="tag">Transmissive</span><span class="tag">No GPU change</span><span class="tag">No shader recompile</span><span class="tag">No new flag</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 1, 3 and 8"><ol><li class="on">1</li><li>2</li><li class="on">3</li><li>4</li><li>5</li><li>6</li><li>7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Type measured scattering and absorption per mm instead of a color and a mean free path. The random walk takes its numbers straight from them, and the Inspector shows the color they produce.</p></div>
+      <div><h4>Model</h4><p>With reduced scattering σ<sub>s</sub>′ and absorption σ<sub>a</sub> per mm: extinction σ<sub>t</sub> = σ<sub>s</sub>′ + σ<sub>a</sub>, mean free path 1/σ<sub>t</sub>, albedo σ<sub>s</sub>′/σ<sub>t</sub>. One scene unit is 1 cm, so the GPU values are ten times the per-mm ones. The color shown is the walk's own reflectance for that albedo, from <code>SubsurfaceMath_LIGHTING_SIMULATION_0.Reflectance</code>. Reduced values go with scattering direction g = 0.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>In <code>SubsurfaceSettings</code> add <code>inputMode</code> (Color and mean free path, or Measured), <code>reducedScatteringPerMM</code> and <code>absorptionPerMM</code>.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>In <code>RecalculateSubsurface</code>, Measured mode sets the albedo and extinction directly and skips the search from color to albedo. The results show the color and the mean free path.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below and run the C# compile.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>2 Rules (Transmissive only, as today), 4 GPU data, 5 Renderer, 6 Material shader, 7 Path loop</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>Jensen's skin2 values (1.09 / 1.59 / 1.79 and 0.013 / 0.070 / 0.145 per mm, index 1.4) give the color stored in Transmissive_Skin, 0.5508 / 0.3621 / 0.2770, and its mean free path, 0.9066 / 0.6024 / 0.5168 mm.</li>
+        <li>Marble's values (2.19 / 2.62 / 3.00 and 0.0021 / 0.0041 / 0.0071 per mm, index 1.5) give 0.7838 / 0.7433 / 0.7039 and 0.4562 / 0.3811 / 0.3325 mm.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">Milk and cream absorb almost nothing, so their light paths are long and slow. At the row's 1.5 mm radius these foods look more see-through than in life; a larger sphere in the Custom layout shows them better.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Reduced scattering per mm (R / G / B)</th><th>Absorption per mm (R / G / B)</th><th>Expected look</th></tr></thead>
+      <tbody>
+        <tr><td>Whole Milk</td><td class="num">2.55 / 3.21 / 3.77</td><td class="num">0.0011 / 0.0024 / 0.014</td><td>bright warm white; slow</td></tr>
+        <tr><td>Skim Milk</td><td class="num">0.70 / 1.22 / 1.90</td><td class="num">0.0014 / 0.0025 / 0.0142</td><td>bluish, more see-through</td></tr>
+        <tr><td>Cream</td><td class="num">7.38 / 5.47 / 3.15</td><td class="num">0.0002 / 0.0028 / 0.0163</td><td>dense ivory; the slowest</td></tr>
+        <tr><td>Apple</td><td class="num">2.29 / 2.39 / 1.97</td><td class="num">0.0030 / 0.0034 / 0.046</td><td>pale yellowish</td></tr>
+        <tr><td>Potato</td><td class="num">0.68 / 0.70 / 0.55</td><td class="num">0.0024 / 0.0090 / 0.12</td><td>yellowish</td></tr>
+        <tr><td>Ketchup</td><td class="num">0.18 / 0.07 / 0.03</td><td class="num">0.061 / 0.97 / 1.45</td><td>deep red, nearly clear at this size</td></tr>
+        <tr><td>Chicken</td><td class="num">0.15 / 0.21 / 0.38</td><td class="num">0.015 / 0.077 / 0.19</td><td>pinkish</td></tr>
+        <tr><td>Skin 1</td><td class="num">0.74 / 0.88 / 1.01</td><td class="num">0.032 / 0.17 / 0.48</td><td>a darker measured skin</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Jensen et al. 2001, Table 1, the source already used for Marble and Skin. Index REPRESENTATIVE, about 1.33 to 1.40 for these water-based materials.</p></div>
+  </article>
+</section>
+
+<section class="block" id="step-c">
+  <div class="step-intro">
+    <div class="kicker">Step C</div>
+    <h2 class="sec">Film family</h2>
+    <p>All three reuse the thin-film machinery built for Oil Slick and Soap Bubble: the film formula over 72 wavelength bands, the per-material film table in <code>_LS_FilmTables</code>, and the thickness field with top, bottom and swirl. None needs a new flag.</p>
+  </div>
+
+  <article class="cap" id="cap-4">
+    <div class="cap-head"><span class="cap-id">#4</span><h3>Film on metal</h3></div>
+    <div class="tags"><span class="tag step">Step C</span><span class="tag">Conductor</span><span class="tag">Shader change</span><span class="tag">GPU cost low</span><span class="tag">Reuses flag 16</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 2, 3, 4, 6 and 8"><ol><li>1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li>5</li><li class="on">6</li><li>7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Put a clear oxide film on a metal. The film's two faces interfere and color the reflection, as on anodized titanium or heat-tinted steel. The top and bottom thickness settings fit a heat gradient naturally.</p></div>
+      <div><h4>Model</h4><p>The Airy sum for one film on a substrate, with the metal's complex index n + ik in the film-to-metal reflection, for s and p polarization over the 72 bands, then the color fit to linear sRGB. It is exact for one clear film. Between the three channels (about 650, 550 and 450 nm) the metal's n and k are interpolated, an approximation until spectral data is added.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>2</b>Rules</span><div><code>MaterialConductor</code> gets <code>SupportsThinFilm =&gt; true</code>. <code>ThinFilmActive</code> already switches the film off when Clearcoat or Anisotropy is on. The existing Thin Film settings then appear on metals.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>In <code>ThinFilm_LIGHTING_SIMULATION_0</code>, a complex-substrate version of <code>Airy</code> and a <code>Table</code> that takes n and k per channel. A metal coupling class stores the film's reflectance averaged over directions for 64 thicknesses and 3 colors, for the multiple-scattering color. The results show straight-on reflectance at the top and bottom thickness.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>Reuse the Thin film flag (16), the record's film fields and <code>_LS_FilmTables</code>. The 64 × 3 averages go in table slots 28 to 33, which metals don't use.</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div>A new <code>LS_EvalConductorFilm</code>: GGX with F from <code>LS_FilmReflectance</code> and the multiple-scattering term from slots 28 to 33. The conductor dispatch becomes <code>[branch] if (LS_HasFilm(m))</code> film, <code>else if (LS_IsAniso(m))</code> grain, else plain. Probability and sampling stay the plain conductor's. <code>LS_FresnelAt</code> already reads the film first.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test with frame time.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>1 Settings (the existing Thin Film fields), 5 Renderer (film tables are already collected for every material with the film flag), 7 Path loop (<code>LS_FilmPoint</code> is already set before each evaluation)</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>Thickness 0 gives the bare metal exactly, in the Inspector and in the Fresnel at View data view.</li>
+        <li>Titanium's colors run bronze, purple, blue, gold, pink as the oxide gets thicker, the known anodizing sequence.</li>
+        <li>White furnace: never brighter than the background.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">Most iron oxides absorb a little light. This first version treats the film as clear; an absorbing film index would come later.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Anodized Titanium</td><td>Titanium + TiO₂ film, index about 2.3 to 2.5 (close to the 2.5 limit), 20 to 250 nm</td><td>thicknesses REPRESENTATIVE</td></tr>
+        <tr><td>Heat-Tinted Steel</td><td>Raw Steel + oxide film of a few tens of nm, thicker at the hot end</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+
+  <article class="cap" id="cap-5">
+    <div class="cap-head"><span class="cap-id">#5</span><h3>Film on clear bodies</h3></div>
+    <div class="tags"><span class="tag step">Step C</span><span class="tag">Transmissive</span><span class="tag">Shader change</span><span class="tag">GPU cost low</span><span class="tag">Reuses flag 16</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 1, 2, 3, 4, 6, 7 and 8"><ol><li class="on">1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li>5</li><li class="on">6</li><li class="on">7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Coat the surface of glass or water with a film, as the anti-reflection coating on a camera lens. The film changes how much light each crossing reflects and in which colors. Light that passes through keeps the direction it has today.</p></div>
+      <div><h4>Model</h4><p>The same film formula, with the body's index as the substrate. The film absorbs nothing, so transmitted = 1 − reflected in each color. A clear film reflects the same from both sides at matching angles (by Snell's law), so one table also serves light leaving the body. Past the critical angle the light is totally reflected, as today.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>No new fields. On a Transmissive material, Thin Film with Thin Shell off means a coating; the tooltip says so.</div></li>
+      <li><span class="place"><b>2</b>Rules</span><div><code>MaterialTransmissive</code> allows the film in both modes. The first version is for polished surfaces without ripples or subsurface. Bubbles and cracks stay allowed under a coating: <code>HasInclusions</code> excludes only the shell.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>Film table against the body's index (<code>FilmSubstrateIor</code> returns the index). The results compare straight-on reflectance with and without the coating.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>Film flag plus a new record field <code>filmMode</code> (0 coating, 1 shell). <code>LS_IsShell</code> checks the mode.</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div>A helper that returns the film's reflectance per color for an outside angle.</div></li>
+      <li><span class="place"><b>7</b>Path loop</span><div>In the transmissive branch, at the body's own surface: work out the outside angle (from inside, through Snell's law), read R per color, reflect with probability P = the mean of R (or the hero color's R), and weight by R/P or (1 − R)/(1 − P), as the soap bubble branch does. The refraction direction is unchanged.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>5 Renderer</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>A quarter-wave magnesium fluoride coating (index 1.38, about 100 nm) on BK7 (1.5168): straight-on reflectance at 550 nm drops from 4.2 % to about 1.3 %, the closed-form value ((1.5168 − 1.38²)/(1.5168 + 1.38²))².</li>
+        <li>Thickness 0 gives the bare glass exactly.</li>
+        <li>Reflected plus transmitted equals 1 in every color.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">Frosted coated glass comes later, because the frosted-glass energy tables assume a plain surface.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Coated Lens</td><td>BK7 (index 1.5168, Abbe 64.17) + MgF₂ (1.38) at about 100 nm</td><td>indices measured (Schott datasheet); thickness by design</td></tr>
+        <tr><td>Iridescent Glass Ornament</td><td>Glass + high-index film, 300 to 600 nm</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+
+  <article class="cap" id="cap-6">
+    <div class="cap-head"><span class="cap-id">#6</span><h3>Multilayer film</h3></div>
+    <div class="tags"><span class="tag step">Step C</span><span class="tag">All three types</span><span class="tag">Small shader change</span><span class="tag">GPU cost low</span><span class="tag">Reuses flag 16</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 1, 3, 4, 6 and 8"><ol><li class="on">1</li><li>2</li><li class="on">3</li><li class="on">4</li><li>5</li><li class="on">6</li><li>7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Stack many thin layers. Each interface adds a reflection, and together they give the strong, pure colors of pearl, jewel beetles and interference paint.</p></div>
+      <div><h4>Model</h4><p>The transfer-matrix method from optics textbooks (Born and Wolf; Macleod): one 2 × 2 matrix per layer, multiplied through the stack, for s and p polarization over the 72 bands. Thickness changes over the object scale the whole stack, so the table rows run over that scale factor instead of one film's optical thickness.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>In Thin Film: a list of layers (index and thickness in nm) and a repeat count. Top, bottom and swirl become a thickness scale.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>A new <code>MultilayerFilm_LIGHTING_SIMULATION_0</code>: a table of 64 angles by scale rows, and the averages a dielectric body needs, as <code>FilmCoupling</code> computes today. A metal substrate comes from #4, air from the soap-bubble shell.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>The same <code>_LS_FilmTables</code> buffer; new record fields <code>filmKind</code> (0 single, 1 stack) and the largest scale.</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div><code>LS_FilmReflectance</code> picks its row by the scale for a stack; <code>LS_FilmThickness</code> returns that scale.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>2 Rules (the single film's rules), 5 Renderer, 7 Path loop</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>One layer reproduces today's single-film table exactly.</li>
+        <li>Five TiO₂/SiO₂ quarter-wave pairs (2.4 and 1.46) on glass (1.52) reflect about 98 % at the design wavelength: Y = 1.52 × (2.4/1.46)¹⁰ and R = ((1 − Y)/(1 + Y))².</li>
+        <li>Reflectance never exceeds 1 in any color.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">The C# table takes longer to build as layers are added, still milliseconds. The GPU cost stays one table read.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Pearl</td><td>White Dielectric body + nacre stack</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Jewel Beetle</td><td>Black body + chitin-based stack, about 10 pairs</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Interference Paint</td><td>TiO₂ layers on mica</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Dichroic Glass</td><td>Clear body + TiO₂/SiO₂ stack (needs #5)</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+</section>
+
+<section class="block" id="step-d">
+  <div class="step-intro">
+    <div class="kicker">Step D</div>
+    <h2 class="sec">Surface variation</h2>
+    <p>Both change the material from point to point on one object. Their fields are fixed to the object's own coordinates, so they move with it.</p>
+  </div>
+
+  <article class="cap" id="cap-7">
+    <div class="cap-head"><span class="cap-id">#7</span><h3>Patterns fixed to the object</h3></div>
+    <div class="tags"><span class="tag step">Step D</span><span class="tag">All three types</span><span class="tag">Shader change</span><span class="tag">GPU cost low to medium</span><span class="tag">New flag 64</span></div>
+    <div class="touch" role="group" aria-label="Places changed: all eight"><ol><li class="on">1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li class="on">5</li><li class="on">6</li><li class="on">7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Paint a second material onto an object in veins, rings, patches or speckles. Each point is one material or the other, so rust sits on iron and veins run through marble.</p></div>
+      <div><h4>Model</h4><p>A noise field over the object's own coordinates in mm gives a share m between 0 and 1 at each point. Veins come from |sin(k·x + turbulence)|, rings from the distance to an axis plus turbulence, patches from smooth noise with a soft threshold, speckles from cell noise. At every hit the second material is taken with probability m. Averaged over samples this is an exact mix of the two materials, and its only cost is the noise.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>A new <code>PatternSettings</code> in MaterialBase: type, scale in mm, coverage, edge softness, turbulence, axis, seed and the second material.</div></li>
+      <li><span class="place"><b>2</b>Rules</span><div>Any base type. The second material can't have its own pattern. The first version keeps both materials opaque or both transparent. A subsurface body keeps the material chosen where light enters.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>The same noise in C# reports the covered share in the Inspector.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>Flag 64 plus record fields: type, scale, coverage, softness, turbulence, axis, seed and the second material's index.</div></li>
+      <li><span class="place"><b>5</b>Renderer</span><div>MainLight adds the second material to the upload list and writes its index, as it does for clearcoat layers. Label ", pattern".</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div><code>LS_PatternMask(c, p)</code>, built from hashed noise of the same family as <code>PcgHash</code> and the ripple waves.</div></li>
+      <li><span class="place"><b>7</b>Path loop</span><div>Right after <code>Trace</code> and in <code>DataView</code>: if the material has a pattern, compute m at <code>h.p − h.c</code> and swap in the second material when <code>Rand(rng) &lt; m</code>. For a glowing pattern, <code>LightRadianceAt</code> scales the glow by the pattern at the point it aims at.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test.</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>The covered share in the Body Albedo data view matches the C# twin.</li>
+        <li>Same seed, same pattern; another seed, another pattern.</li>
+        <li>Two materials that pass the furnace alone still pass mixed.</li>
+        <li>Frame time with and without the pattern.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">Veins in a subsurface body appear only where light enters. A glowing pattern needs the light-sampling change above, or it would glow everywhere.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Veined Marble</td><td>Marble + grey marble veins</td><td>veins REPRESENTATIVE</td></tr>
+        <tr><td>Rusty Iron</td><td>Raw Steel + rust patches (rough red-brown Dielectric)</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Verdigris Copper</td><td>Copper + green patina patches</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Granite</td><td>Stone + dark speckles</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Wood Rings</td><td>Matte Wood + darker rings around an axis</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Lava Crust</td><td>Dark rock + glowing rock in the cracks (color from #2)</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+
+  <article class="cap" id="cap-9">
+    <div class="cap-head"><span class="cap-id">#9</span><h3>Flakes and glitter</h3></div>
+    <div class="tags"><span class="tag step">Step D</span><span class="tag">Dielectric, Conductor</span><span class="tag">Shader change</span><span class="tag">GPU cost medium, noisier</span><span class="tag">New flag 128</span></div>
+    <div class="touch" role="group" aria-label="Places changed: all eight"><ol><li class="on">1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li class="on">5</li><li class="on">6</li><li class="on">7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Scatter tiny tilted mirrors through a surface. Each one flashes when it lines up with the light, which gives glitter, sparkling snow and the sparkle of metallic paint.</p></div>
+      <div><h4>Model</h4><p>The object's space is cut into cells the size of a flake. A hash of each cell decides whether it holds a flake, how far the flake is tilted (within a spread angle) and its color. A flake is a small smooth metal mirror, a narrow GGX lobe. Averaged over many flakes the response approaches a rough metal whose roughness matches the tilt spread.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>A new <code>FlakeSettings</code>: flake size in mm, density, tilt spread in degrees, flake metal (n and k, or a color through #1) and flake roughness.</div></li>
+      <li><span class="place"><b>2</b>Rules</span><div>Dielectric and Conductor bases. The first version has no coat over the flakes; metallic car paint follows #10.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>The expected coverage and the averaged lobe, for the check.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>Flag 128 plus record fields: size, density, spread, seed, flake n and k, roughness.</div></li>
+      <li><span class="place"><b>5</b>Renderer</span><div>Label ", flakes".</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div><code>LS_FlakeAt(c, p)</code> returns whether a flake is there and its normal; the flake is evaluated as a conductor around that normal.</div></li>
+      <li><span class="place"><b>7</b>Path loop</span><div>After <code>Trace</code>, a hit on a flake shades with the flake's normal. The geometric normal still decides the ray offsets.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test.</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>The averaged response against the equivalent rough metal, from the C# twin.</li>
+        <li>The share of the surface covered by flakes.</li>
+        <li>Noise at equal time: glints take more samples to settle.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">Glints are noisy by nature, so images clear more slowly. Flakes smaller than a pixel average out into a rough-metal look, which is correct.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Glitter</td><td>Colored flakes 0.2 to 0.5 mm on a dark base</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Sparkling Snow</td><td>Ice flakes on a white rough base</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Mica Granite</td><td>Granite + sparse mica flakes</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Metallic Car Paint</td><td>Car Paint + aluminum flakes under the coat, after #10</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+</section>
+
+<section class="block" id="step-e">
+  <div class="step-intro">
+    <div class="kicker">Step E</div>
+    <h2 class="sec">New light paths</h2>
+    <p>Each adds a new way for light to leave a surface. Retroreflection and fluorescence change the material shader and, for fluorescence, one part of the loop. The sheet changes how lights are picked, so it comes last.</p>
+  </div>
+
+  <article class="cap" id="cap-11">
+    <div class="cap-head"><span class="cap-id">#11</span><h3>Retroreflection</h3></div>
+    <div class="tags"><span class="tag step">Step E</span><span class="tag">Dielectric</span><span class="tag">Shader change</span><span class="tag">GPU cost low</span><span class="tag">New flag 256</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 1, 2, 3, 4, 5, 6 and 8"><ol><li class="on">1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li class="on">5</li><li class="on">6</li><li>7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Send light back toward where it came from, as road signs and safety tape do. It shows when the light sits close to the viewer.</p></div>
+      <div><h4>Model</h4><p>A retroreflective microfacet lobe built around the direction back to the light, after the 2014 measurements of retroreflective materials by Belcour and colleagues. It is layered over the base the way sheen is: the base keeps the light the lobe doesn't take.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>A new <code>RetroSettings</code>: weight, color and width.</div></li>
+      <li><span class="place"><b>2</b>Rules</span><div>Dielectric only. Not combined with Clearcoat or Sheen in the first version.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>A table of the lobe's directional albedo by numerical integration, and a reciprocity test.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>Flag 256, record fields (weight, color, width) and one table slot for the albedo: slot 34, so 35 slots per material.</div></li>
+      <li><span class="place"><b>5</b>Renderer</span><div>Label ", retroreflective".</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div>Evaluation, probability and sampling of the lobe (sampling around the view direction), layered in <code>LS_Eval</code>, <code>LS_Pdf</code> and <code>LS_Sample</code> next to the sheen branch, with <code>[branch]</code>.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test with the lamp next to the camera.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>7 Path loop</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>Reciprocity: the same value with light and view swapped.</li>
+        <li>The lobe never returns more than it receives; the furnace passes.</li>
+        <li>With the lamp next to the camera the material lights up; with the lamp to the side it looks like its base.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">The look depends on where the lamp is. A scene with the lamp far from the camera hides the effect.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Road Sign White</td><td>Retroreflective lobe on a white base</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Road Sign Red</td><td>Retroreflective lobe on a red base</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Safety Tape</td><td>Grey retroreflective tape</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+
+  <article class="cap" id="cap-12">
+    <div class="cap-head"><span class="cap-id">#12</span><h3>Fluorescence</h3></div>
+    <div class="tags"><span class="tag step">Step E</span><span class="tag">Dielectric</span><span class="tag">Shader change</span><span class="tag">GPU cost low</span><span class="tag">New flag 512</span></div>
+    <div class="touch" role="group" aria-label="Places changed: all eight"><ol><li class="on">1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li class="on">5</li><li class="on">6</li><li class="on">7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Turn part of the blue light a surface absorbs into green or yellow light, so highlighter ink and safety yellow look brighter than any plain paint.</p></div>
+      <div><h4>Model</h4><p>At diffuse events a 3 × 3 matrix moves a share of blue into green, or into green and red for orange. The share is the quantum yield times the absorbed blue times the photon energy ratio, about 0.85 for 450 to 530 nm. The renderer has no ultraviolet channel, so only blue light can trigger it.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>A new <code>FluorescenceSettings</code>: yield from 0 to 1 and emission color.</div></li>
+      <li><span class="place"><b>2</b>Rules</span><div>Dielectric only. Not combined with Clearcoat or Sheen in the first version.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>Builds the matrix and checks energy: each column sums to at most 1.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>Flag 512 and nine record values for the matrix.</div></li>
+      <li><span class="place"><b>5</b>Renderer</span><div>Label ", fluorescent".</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div>The diffuse part of the evaluation is returned separately, and a helper applies the matrix to it.</div></li>
+      <li><span class="place"><b>7</b>Path loop</span><div>Both places that update the path's color, light sampling and material sampling, apply the matrix to the diffuse part.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test with a blue lamp.</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>Yield 0 gives the plain material exactly.</li>
+        <li>White furnace: never brighter than the background.</li>
+        <li>A blue lamp makes it glow green; a red lamp shows no glow.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">Real highlighters also glow under ultraviolet light, which this renderer can't show.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Highlighter Yellow</td><td>Pale yellow body, blue re-emitted as green</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Safety Vest Yellow</td><td>Yellow-green body, blue re-emitted as green</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Fluorescent Orange</td><td>Orange body, blue and green re-emitted as red</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+
+  <article class="cap" id="cap-8">
+    <div class="cap-head"><span class="cap-id">#8</span><h3>Thin translucent sheet</h3></div>
+    <div class="tags"><span class="tag step">Step E</span><span class="tag">Transmissive</span><span class="tag">Shader change</span><span class="tag">GPU cost medium</span><span class="tag">New flag 1024</span></div>
+    <div class="touch" role="group" aria-label="Places changed: all eight"><ol><li class="on">1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li class="on">5</li><li class="on">6</li><li class="on">7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>A thin wall that scatters light both back and through, like paper, a leaf or a lampshade. A glowing sphere inside a paper sphere makes a lantern.</p></div>
+      <div><h4>Model</h4><p>Diffuse reflection R and diffuse transmission T per color, the rest absorbed (R + T ≤ 1), with an optional glossy surface reflection on top. Leaves have measured R and T, for example in the LOPEX93 dataset.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>1</b>Settings</span><div>On Transmissive: a shell kind (Film bubble or Diffuse sheet), with reflectance, transmittance and surface gloss.</div></li>
+      <li><span class="place"><b>2</b>Rules</span><div>A sheet excludes the film shell, subsurface, inclusions, ripples and dispersion, as the bubble does.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>Energy check R + T ≤ 1 in each color; the results show the absorbed share.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>Flag 1024 and record fields for R, T and gloss.</div></li>
+      <li><span class="place"><b>5</b>Renderer</span><div>Label ", sheet".</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div>Two-sided evaluation, probability and sampling: light below the surface means transmission.</div></li>
+      <li><span class="place"><b>7</b>Path loop</span><div>A new branch before the transmissive one. Light picking today skips lights behind the surface and starts the shadow ray on the front. A sheet considers both sides and starts the shadow ray on the light's side. The path continues on the side it goes to.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets and a lantern scene, run both compiles, then your Play test.</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>With R + T = 1 the sphere vanishes in the furnace test.</li>
+        <li>The reflected and transmitted shares match the C# twin.</li>
+        <li>Lantern scene: the paper glows from inside and clears in reasonable time.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">A light inside a sheet reaches the floor outside only through random paths, so the floor around a lantern clears slowly.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Paper</td><td>R about 0.7, T about 0.2</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Green Leaf</td><td>Measured R and T converted to the three color channels</td><td>measured (LOPEX93)</td></tr>
+        <tr><td>Lampshade Fabric</td><td>Warm white, T about 0.4</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Paper Lantern</td><td>Paper sphere with a glowing sphere inside, Custom layout</td><td>scene</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+</section>
+
+<section class="block" id="step-f">
+  <div class="step-intro">
+    <div class="kicker">Step F</div>
+    <h2 class="sec">Coat over grain</h2>
+    <p>The largest C# change, and the one that makes metallic car paint possible.</p>
+  </div>
+
+  <article class="cap" id="cap-10">
+    <div class="cap-head"><span class="cap-id">#10</span><h3>Clearcoat over grain</h3></div>
+    <div class="tags"><span class="tag step">Step F</span><span class="tag">Dielectric, Conductor</span><span class="tag">Shader change</span><span class="tag">GPU cost low to medium</span><span class="tag">Existing flags 2 and 4</span></div>
+    <div class="touch" role="group" aria-label="Places changed: 2, 3, 4, 6, 7 and 8"><ol><li>1</li><li class="on">2</li><li class="on">3</li><li class="on">4</li><li>5</li><li class="on">6</li><li class="on">7</li><li class="on">8</li></ol><span class="lbl">filled = place that changes</span></div>
+    <div class="two">
+      <div><h4>What it does</h4><p>Allow a clear coat over brushed or lathe-turned surfaces, so the stretched highlight shows under a glossy layer.</p></div>
+      <div><h4>Model</h4><p>The base under the coat keeps its stretched highlight, evaluated with the directions bent by the coat. Light bouncing between coat and base uses the base's energy averaged over grain direction. That is an approximation, measured against a C# reference as was done for sheen.</p></div>
+    </div>
+    <div class="part"><h4>Steps</h4><ol class="steps">
+      <li><span class="place"><b>2</b>Rules</span><div><code>AnisotropyActive</code> no longer switches off when Clearcoat is on.</div></li>
+      <li><span class="place"><b>3</b>C# model</span><div>Coat-base models built from the grain tables averaged over direction. <code>CreateUnderCoatVariant</code> copies the grain settings and builds its 2D tables relative to the coat's index. A C# reference that keeps the full direction dependence measures the error.</div></li>
+      <li><span class="place"><b>4</b>GPU data</span><div>The hidden base-under-coat record gets the grain fields and its 2D tables (slots 6 to 13 and 20 to 27). The existing upload loop creates its capability record.</div></li>
+      <li><span class="place"><b>6</b>Material shader</span><div><code>LS_EvalCoated</code> calls the grain version of the base with <code>[branch]</code>; the shading frame follows the base's grain.</div></li>
+      <li><span class="place"><b>7</b>Path loop</span><div>A coated grain material builds its shading frame from the base's grain in <code>LS_ShadingFrame</code>.</div></li>
+      <li><span class="place"><b>8</b>Materials and checks</span><div>Create the presets below, run both compiles, then your Play test.</div></li>
+      <li class="same"><span class="place"><b>·</b>Unchanged</span><div>1 Settings (both settings exist), 5 Renderer (the coat layers are already uploaded)</div></li>
+    </ol></div>
+    <div class="two">
+      <div><h4>Checks</h4><ul class="checks">
+        <li>Coat weight 0 gives today's brushed metal exactly.</li>
+        <li>The furnace with a white base passes.</li>
+        <li>The approximation's error against the C# reference, in percent, goes in the preset notes.</li>
+      </ul></div>
+      <div><h4>Limits</h4><p class="note">The coat's inner bounces ignore the grain direction. The C# reference measures how much that changes the result.</p></div>
+    </div>
+    <div class="part"><h4>Materials it opens</h4><div class="tbl"><table>
+      <thead><tr><th>Material</th><th>Setup</th><th>Values and source</th></tr></thead>
+      <tbody>
+        <tr><td>Lacquered Brushed Aluminum</td><td>Brushed Aluminum + clear coat 1.5, roughness 0.05</td><td>gloss REPRESENTATIVE</td></tr>
+        <tr><td>Varnished Brushed Steel</td><td>Brushed Steel + amber coat</td><td>REPRESENTATIVE</td></tr>
+        <tr><td>Metallic Car Paint</td><td>With #9: Car Paint + aluminum flakes under the coat</td><td>REPRESENTATIVE</td></tr>
+      </tbody>
+    </table></div></div>
+  </article>
+</section>
+
+<section class="block" id="process">
+  <div class="kicker">For every capability</div>
+  <h2 class="sec">Process for each capability</h2>
+  <p>The same loop that built the first ten materials, one capability at a time.</p>
+  <ol class="process">
+    <li><div><b>Analysis.</b> I write the model, settings, rules and checks for the capability, from this page. You confirm before any code changes.</div></li>
+    <li><div><b>C#.</b> The model, the Inspector results and the first preset, then the C# compile check.</div></li>
+    <li><div><b>GPU.</b> The data and the shader code, then the shader compile, with its time noted.</div></li>
+    <li><div><b>Your Play test.</b> The look, and your usual scene's frame time before and after.</div></li>
+    <li><div><b>Optional automated check,</b> with Play stopped and your OK.</div></li>
+  </ol>
+  <div class="two">
+    <div><h4>Done when</h4><ul class="checks">
+      <li>Both compiles are clean.</li>
+      <li>The check values match.</li>
+      <li>The look is right in Play.</li>
+      <li>Scenes without the capability run as fast as before.</li>
+    </ul></div>
+    <div><h4>Ground rules from this project</h4><ul class="checks">
+      <li>One shader capability at a time. The three Inspector-only ones may go together.</li>
+      <li>No backups unless you ask for one.</li>
+      <li>Presets are never assigned to scene objects automatically.</li>
+      <li>Values without a measurement are labeled REPRESENTATIVE in the preset notes.</li>
+      <li>In HLSL, <code>[branch] if / else</code> between samplers, never <code>?:</code>.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="block" id="sources">
+  <div class="kicker">References</div>
+  <h2 class="sec">Sources</h2>
+  <ul class="sources">
+    <li>Gulbrandsen, O. (2014). Artist Friendly Metallic Fresnel. Journal of Computer Graphics Techniques 3(4). Used by #1.</li>
+    <li>Wyman, C., Sloan, P.-P., Shirley, P. (2013). Simple Analytic Approximations to the CIE XYZ Color Matching Functions. Journal of Computer Graphics Techniques 2(2). CIE standard illuminant A, 2856 K. Used by #2 and the film family.</li>
+    <li>Jensen, H. W., Marschner, S. R., Levoy, M., Hanrahan, P. (2001). A Practical Model for Subsurface Light Transport. SIGGRAPH 2001, Table 1. Used by #3.</li>
+    <li>Born, M., Wolf, E. Principles of Optics; Macleod, H. A. Thin-Film Optical Filters. The film formula and the transfer-matrix method. Used by #4, #5 and #6.</li>
+    <li>Schott optical glass datasheet, N-BK7: index 1.5168, Abbe number 64.17. Used by #5.</li>
+    <li>Belcour, L., Pacanowski, R., Delahaie, M., Laville-Geay, A., Eupherte, L. (2014). BRDF measurements and analysis of retroreflective materials. Journal of the Optical Society of America A 31(12). Used by #11.</li>
+    <li>Hosgood, B. et al. (1994). Leaf Optical Properties Experiment 93 (LOPEX93). European Commission Joint Research Centre. Used by #8.</li>
+  </ul>
+</section>
+</main>
+</div>
+
+<footer>Plan only. No project files were changed to make this page. Values marked REPRESENTATIVE are estimates, not measurements.</footer>
+</div>
+
+<script>
+(function(){
+  try{
+    var links=[].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+    var byId={};
+    links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a;});
+    if(!('IntersectionObserver' in window)) return;
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          links.forEach(function(l){l.classList.remove('active');});
+          var a=byId[e.target.id];
+          if(a) a.classList.add('active');
+        }
+      });
+    },{rootMargin:'-15% 0px -75% 0px'});
+    Object.keys(byId).forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) obs.observe(el);
+    });
+  }catch(err){}
+})();
+</script>
+
+</body></html>

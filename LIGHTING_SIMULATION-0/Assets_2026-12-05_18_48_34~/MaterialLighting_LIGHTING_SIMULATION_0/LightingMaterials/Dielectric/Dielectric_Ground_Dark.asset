@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_Ground_Dark
+  m_EditorClassIdentifier: 
+  notes: "Validation ground, dark checker squares. Neutral grey dielectric, n = 1.5 (F0 = 4 %)."
+  albedoMeaning: 0
+  albedo: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  roughness: 0.50
+  ior: 1.50
+  diffuseRoughness: 0.0
+  fresnelModel: 1
+  multipleScattering: 1

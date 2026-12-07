@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_Rust
+  m_EditorClassIdentifier: 
+  notes: 'Rust: iron oxide-hydroxide (goethite, lepidocrocite), porous and powdery. Albedo (red-brown, observed diffuse), roughness and diffuse roughness: REPRESENTATIVE. IOR 1.8: goethite is about 2.3 to 2.5, lowered for the porous layer (ESTIMATE). Second material of Conductor_RustyIron.'
+  albedoMeaning: 0
+  albedo: {r: 0.30, g: 0.10, b: 0.05, a: 1}
+  roughness: 0.9
+  ior: 1.8
+  diffuseRoughness: 0.8
+  fresnelModel: 1
+  multipleScattering: 1

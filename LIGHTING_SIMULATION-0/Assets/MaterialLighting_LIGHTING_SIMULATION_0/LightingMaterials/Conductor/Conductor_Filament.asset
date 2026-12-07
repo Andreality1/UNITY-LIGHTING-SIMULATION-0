@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 955c8f8a74ce43f28b6ecfafcf1e8d46, type: 3}
+  m_Name: Conductor_Filament
+  m_EditorClassIdentifier: 
+  notes: 'Lamp filament: tungsten n, k as Conductor_Tungsten (Rakic et al. 1998), glowing at about 2800 K. Temperature and strength REPRESENTATIVE.'
+  emission:
+    on: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+    strength: 50
+    beamExponent: 0
+    colorFrom: 1
+    temperatureK: 2800
+    brightnessFollowsTemperature: 0
+    referenceK: 1500
+  inputMode: 0
+  refractiveIndexN: {x: 3.7161, y: 3.4541, z: 3.3696}
+  extinctionK: {x: 2.8845, y: 2.7542, z: 2.5256}
+  roughness: 0.2
+  multipleScattering: 1

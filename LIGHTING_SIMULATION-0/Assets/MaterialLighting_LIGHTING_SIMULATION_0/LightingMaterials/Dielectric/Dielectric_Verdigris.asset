@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_Verdigris
+  m_EditorClassIdentifier: 
+  notes: 'Verdigris: the green patina of old copper and bronze (basic copper carbonates and sulfates). Albedo (pale blue-green, observed diffuse), roughness and diffuse roughness: REPRESENTATIVE. IOR 1.7: malachite and brochantite are about 1.65 to 1.9 (ESTIMATE). Second material of Conductor_VerdigrisCopper.'
+  albedoMeaning: 0
+  albedo: {r: 0.14, g: 0.38, b: 0.30, a: 1}
+  roughness: 0.85
+  ior: 1.7
+  diffuseRoughness: 0.7
+  fresnelModel: 1
+  multipleScattering: 1

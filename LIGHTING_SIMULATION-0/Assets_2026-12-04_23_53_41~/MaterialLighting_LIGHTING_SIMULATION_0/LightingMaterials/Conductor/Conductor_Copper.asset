@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 955c8f8a74ce43f28b6ecfafcf1e8d46, type: 3}
+  m_Name: Conductor_Copper
+  m_EditorClassIdentifier: 
+  notes: "Copper. n, k sampled at about 650 / 550 / 450 nm (red / green / blue) from Johnson and Christy 1972 (refractiveindex.info), values as commonly tabulated: re-check there. Roughness: REPRESENTATIVE. Real copper oxidizes; this is clean copper."
+  refractiveIndexN: {x: 0.27105, y: 0.67693, z: 1.3164}
+  extinctionK: {x: 3.6092, y: 2.6248, z: 2.2921}
+  roughness: 0.25
+  multipleScattering: 1

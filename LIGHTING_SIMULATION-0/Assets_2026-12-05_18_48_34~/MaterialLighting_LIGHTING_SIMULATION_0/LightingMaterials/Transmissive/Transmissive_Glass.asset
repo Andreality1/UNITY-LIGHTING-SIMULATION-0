@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_Glass
+  m_EditorClassIdentifier: 
+  notes: 'Clear soda-lime glass. Index 1.52 (typical for window and crown glass at
+    589 nm). Transmittance of 1 cm: REPRESENTATIVE (clear glass absorbs little; tinted
+    or thick window glass is greener). Smooth surface only.'
+  indexN: 1.52
+  slabTransmittance: {r: 1, g: 0, b: 0, a: 1}
+  status: Transmittance must be above 0 and at most 1 in every color.
+  f0Pct: 4.2579994
+  criticalAngleDeg: 41.13951
+  absorptionPerCm: {x: -0, y: 13.815511, z: 13.815511}
+  surfaceByAngle:
+  - ' 0 deg: reflected   4.26 %   transmitted  95.74 %'
+  - '30 deg: reflected   4.41 %   transmitted  95.59 %'
+  - '45 deg: reflected   5.30 %   transmitted  94.70 %'
+  - '60 deg: reflected   9.25 %   transmitted  90.75 %'
+  - '75 deg: reflected  25.67 %   transmitted  74.33 %'
+  - '85 deg: reflected  61.49 %   transmitted  38.51 %'
+  slabByThickness:
+  - '  1 cm: through R  91.83 %  G   0.00 %  B   0.00 %'
+  - '  3 cm: through R  91.83 %  G   0.00 %  B   0.00 %'
+  - ' 10 cm: through R  91.83 %  G   0.00 %  B   0.00 %'
+  - '100 cm: through R  91.83 %  G   0.00 %  B   0.00 %'

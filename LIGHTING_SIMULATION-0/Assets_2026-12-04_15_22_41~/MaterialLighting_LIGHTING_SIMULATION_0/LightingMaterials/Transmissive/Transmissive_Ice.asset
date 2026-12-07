@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1e59c9a240e473baf78984924514b61, type: 3}
+  m_Name: Transmissive_Ice
+  m_EditorClassIdentifier: 
+  notes: 'Clear ice. Index 1.31 (at 589 nm). Transmittance of 1 cm: REPRESENTATIVE,
+    taken as for water. Real ice usually holds bubbles and frost that scatter light;
+    those are not modelled, so this is perfectly clear ice.'
+  indexN: 1.31
+  slabTransmittance: {r: 1, g: 1, b: 1, a: 1}
+  status: OK
+  f0Pct: 1.8009402
+  criticalAngleDeg: 49.761204
+  absorptionPerCm: {x: -0, y: -0, z: -0}
+  surfaceByAngle:
+  - ' 0 deg: reflected   1.80 %   transmitted  98.20 %'
+  - '30 deg: reflected   1.90 %   transmitted  98.10 %'
+  - '45 deg: reflected   2.50 %   transmitted  97.50 %'
+  - '60 deg: reflected   5.53 %   transmitted  94.47 %'
+  - '75 deg: reflected  20.48 %   transmitted  79.52 %'
+  - '85 deg: reflected  57.71 %   transmitted  42.29 %'
+  slabByThickness:
+  - '  1 cm: through R  96.46 %  G  96.46 %  B  96.46 %'
+  - '  3 cm: through R  96.46 %  G  96.46 %  B  96.46 %'
+  - ' 10 cm: through R  96.46 %  G  96.46 %  B  96.46 %'
+  - '100 cm: through R  96.46 %  G  96.46 %  B  96.46 %'

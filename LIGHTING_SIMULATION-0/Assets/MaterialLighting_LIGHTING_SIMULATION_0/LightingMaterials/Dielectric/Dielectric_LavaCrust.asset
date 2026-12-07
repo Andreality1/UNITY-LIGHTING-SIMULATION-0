@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 100e1cb35d8249d1aa2d9c43a3013779, type: 3}
+  m_Name: Dielectric_LavaCrust
+  m_EditorClassIdentifier: 
+  notes: 'Lava crust: dark basalt plates with glowing lava (Dielectric_LavaGlow, 1400 K) in the cracks between them. Basalt: albedo about 0.05, IOR about 1.6 (basaltic glass), roughness: REPRESENTATIVE. Plate size 0.8 mm, a miniature (real crust plates are centimeters to meters across), chosen to show on the 3 mm spheres of the scene; crack share 12 %: REPRESENTATIVE. The sphere becomes a light; only the cracks glow.'
+  albedoMeaning: 0
+  albedo: {r: 0.05, g: 0.045, b: 0.04, a: 1}
+  roughness: 0.85
+  ior: 1.6
+  diffuseRoughness: 0.7
+  fresnelModel: 1
+  multipleScattering: 1
+  pattern:
+    on: 1
+    second: {fileID: 11400000, guid: 9823670e0b2f40ad8de1501ea2eb2976, type: 2}
+    type: 4
+    sizeMM: 0.8
+    coverage: 0.12
+    softness: 0.4
+    turbulence: 1
+    axis: {x: 0, y: 1, z: 0}
+    seed: 13

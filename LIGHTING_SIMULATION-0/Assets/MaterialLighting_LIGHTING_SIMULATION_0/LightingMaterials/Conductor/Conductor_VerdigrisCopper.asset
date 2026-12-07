@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 955c8f8a74ce43f28b6ecfafcf1e8d46, type: 3}
+  m_Name: Conductor_VerdigrisCopper
+  m_EditorClassIdentifier: 
+  notes: 'Copper with verdigris: Conductor_Copper (n, k from Johnson and Christy 1972, see there), roughness 0.3, with patches of Dielectric_Verdigris. Patch cell 1 mm (chosen to show on the 3 mm spheres of the scene), patina share 35 %, softness and edge detail: REPRESENTATIVE.'
+  refractiveIndexN: {x: 0.27105, y: 0.67693, z: 1.3164}
+  extinctionK: {x: 3.6092, y: 2.6248, z: 2.2921}
+  roughness: 0.3
+  multipleScattering: 1
+  pattern:
+    on: 1
+    second: {fileID: 11400000, guid: 108aed1d062e43ddb516bb5edc6576a0, type: 2}
+    type: 2
+    sizeMM: 1
+    coverage: 0.35
+    softness: 0.25
+    turbulence: 1.5
+    axis: {x: 0, y: 1, z: 0}
+    seed: 11
